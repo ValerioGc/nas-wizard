@@ -92,4 +92,14 @@ network discovery option is enabled.
 
 Behavior, checks, and verification limits are documented in
 [NAS Finder integration](../destkop-apps/nas-finder/NAS-INTEGRATION.md).
+
+## Name on the local network
+
+The configuration of the operating system installs avahi-daemon, which announces the NAS as
+`<name>.local` on the local network. The name is the hostname. Before the wizard it is the one
+chosen while installing Debian, then the launcher sets it to the name of the NAS given in the
+wizard, in lower case, and restarts avahi-daemon. The wizard shows the address under the field of
+the name. The certificate of the gateway already covers `<name>.local`. Uninstall and factory
+reset restore the original hostname and restart avahi-daemon, and uninstall also removes it when
+the NAS added it.
 Discovery does not change authentication, HTTPS, mTLS, or system access.

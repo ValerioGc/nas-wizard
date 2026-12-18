@@ -136,3 +136,12 @@ if ((problems > 0)); then
   exit 1
 fi
 echo 'The NAS answers again.'
+
+# Where to open it, leaving out the 169.254 addresses the NAS gives itself without a DHCP server.
+addresses=$(ip -4 -o address show 2>/dev/null |
+  awk '$2 != "lo" && $4 !~ /^169\.254\./ { sub(/\/.*/, "", $4); print $4 }')
+if [[ -n $addresses ]]; then
+  while IFS= read -r address; do printf 'Open it at http://%s\n' "$address"; done <<<"$addresses"
+else
+  printf 'The NAS has no address on the local network, see why with sudo ~/nas-tools/nas-status.sh\n'
+fi

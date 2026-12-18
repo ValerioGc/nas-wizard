@@ -53,6 +53,7 @@ export default {
       label: 'Nome del NAS',
       invalid:
         'Fino a 63 caratteri tra lettere, numeri e trattini, senza trattino iniziale o finale.',
+      address: 'Dalla rete locale il NAS si aprirà anche con l’indirizzo {host}.',
     },
     language: {
       label: 'Lingua',

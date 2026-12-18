@@ -130,6 +130,9 @@ restore_files() {
   else
     rm -f -- "$ROOT/etc/hostname"
   fi
+  # avahi-daemon reads the hostname only when it starts, and announces the restored one after this.
+  # try-restart leaves it alone when it is off or already removed with the packages.
+  systemctl try-restart avahi-daemon.service 2>/dev/null || true
 }
 
 network_unit() {

@@ -120,7 +120,7 @@ describe('system-packages.sh', () => {
 
     expect(code).toBe(0);
     expect(stdout).toContain(
-      '[dry run] apt-get install --no-install-recommends nftables network-manager wpasupplicant wireless-regdb parted e2fsprogs smartmontools cryptsetup',
+      '[dry run] apt-get install --no-install-recommends nftables network-manager wpasupplicant wireless-regdb parted e2fsprogs smartmontools cryptsetup avahi-daemon',
     );
     expect(stdout).not.toContain('apt-get install polkitd');
   });
@@ -138,7 +138,7 @@ describe('system-packages.sh', () => {
         'e2fsprogs',
         'smartmontools',
         'cryptsetup',
-        'cryptsetup',
+        'avahi-daemon',
       ],
     );
 
@@ -174,6 +174,7 @@ describe('pre-existing system configuration', () => {
       'e2fsprogs',
       'smartmontools',
       'cryptsetup',
+      'avahi-daemon',
       'cron',
       'bluez',
     ];
@@ -196,6 +197,10 @@ describe('pre-existing system configuration', () => {
     expect(readFileSync(join(root, 'etc/hostname'), 'utf8')).toBe('debian\n');
     expect(readFileSync(join(root, 'etc/hosts'), 'utf8')).toBe(initial);
     expect(restored.stdout).toContain('hostnamectl --transient hostname debian');
+    expect(restored.stdout).toContain('systemctl try-restart avahi-daemon.service');
+    expect(restored.stdout.indexOf('try-restart avahi-daemon.service')).toBeGreaterThan(
+      restored.stdout.indexOf('hostnamectl --transient hostname debian'),
+    );
     expect(existsSync(join(state(), 'original-ready'))).toBe(true);
   });
 
@@ -294,7 +299,7 @@ describe('removing what the configuration installed', () => {
         'e2fsprogs',
         'smartmontools',
         'cryptsetup',
-        'cryptsetup',
+        'avahi-daemon',
       ]),
     );
     expect(
@@ -567,6 +572,24 @@ describe('base firewall', () => {
       args: ['--print-reload'],
     });
     expect(reload.stdout).toContain('add set inet nas_base nas_discovery { type inet_service; }');
+  });
+
+  it('opens mDNS for avahi-daemon only to the local network and its multicast group', () => {
+    for (const option of ['--print', '--print-reload']) {
+      const { code, stdout } = run(join(OS_CONFIGURATION, 'files/base-firewall.sh'), {
+        args: [option],
+      });
+
+      expect(code).toBe(0);
+      expect(stdout).toContain('ip saddr @local_v4 udp dport 5353 accept');
+      expect(stdout).toContain('ip6 saddr @local_v6 udp dport 5353 accept');
+      expect(stdout).toContain('ip daddr 224.0.0.251 udp dport 5353 accept');
+      expect(stdout).toContain('ip6 daddr ff02::fb udp dport 5353 accept');
+      expect(stdout).toContain('ip daddr @local_v4 udp sport 5353 accept');
+      expect(stdout).toContain('ip6 daddr @local_v6 udp sport 5353 accept');
+      expect(stdout).not.toMatch(/tcp dport[^\n]*5353/);
+      expect(stdout).not.toMatch(/^\s*udp dport 5353 accept/m);
+    }
   });
 
   it('reloads chains without deleting the application cgroup set', () => {

@@ -58,6 +58,9 @@ input_rules=(
   'ip6 saddr @local_v6 udp dport @nas_sync accept'
   # Discovery of NAS Finder (UDP 39877), IPv4 only
   'ip saddr @local_v4 udp dport @nas_discovery limit rate 10/second burst 20 packets accept'
+  # The name <name>.local announced by avahi-daemon (mDNS)
+  'ip saddr @local_v4 udp dport 5353 accept'
+  'ip6 saddr @local_v6 udp dport 5353 accept'
 )
 output_rules=(
   "oif lo $screen_rule"
@@ -81,6 +84,11 @@ output_rules=(
   'socket cgroupv2 level 2 @nas_apps_sync ip daddr 255.255.255.255 udp dport 21027 accept'
   'socket cgroupv2 level 2 @nas_apps_sync ip6 daddr ff12::8384 udp dport 21027 accept'
   'ip daddr @local_v4 udp sport @nas_discovery limit rate 10/second burst 20 packets accept'
+  # The answers of avahi-daemon, to the mDNS group or to the computer that asked
+  'ip daddr 224.0.0.251 udp dport 5353 accept'
+  'ip6 daddr ff02::fb udp dport 5353 accept'
+  'ip daddr @local_v4 udp sport 5353 accept'
+  'ip6 daddr @local_v6 udp sport 5353 accept'
 )
 
 chain_rules() {

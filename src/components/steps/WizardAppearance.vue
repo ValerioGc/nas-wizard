@@ -16,6 +16,10 @@ const touched = ref(false);
 const nameError = computed(() =>
   touched.value && !isNasName(name.value) ? t('appearance.name.invalid') : '',
 );
+// The hostname is written in lower case, and avahi-daemon announces it under .local.
+const address = computed(() =>
+  isNasName(name.value.trim()) ? `${name.value.trim().toLowerCase()}.local` : '',
+);
 
 const languages: { value: Locale; label: string }[] = [
   { value: 'it', label: 'appearance.language.options.it' },
@@ -42,9 +46,18 @@ const themes: { value: Theme; label: string }[] = [
         autocomplete="off"
         spellcheck="false"
         :aria-invalid="!!nameError"
+        :aria-describedby="address ? 'wizard_nas_address' : undefined"
         data-testid="wizard_nas_name"
         @input="touched = true"
       />
+      <span
+        v-if="address && !nameError"
+        id="wizard_nas_address"
+        class="muted"
+        data-testid="wizard_nas_address"
+      >
+        {{ t('appearance.name.address', { host: address }) }}
+      </span>
     </CommonField>
 
     <CommonField>

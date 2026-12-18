@@ -42,3 +42,18 @@ it('takes the name of the NAS and says when a hostname could not take it', async
   expect(field.attributes('aria-invalid')).toBe('true');
   expect(wrapper.text()).toContain('tra lettere, numeri e trattini');
 });
+
+it('shows the .local address the NAS will have, in lower case, only for a valid name', async () => {
+  const wrapper = mount(WizardAppearance, {
+    props: { name: 'NAS-Valerio', language: 'it', theme: 'system' },
+  });
+  const field = wrapper.get('[data-testid="wizard_nas_name"]');
+
+  expect(wrapper.get('[data-testid="wizard_nas_address"]').text()).toContain('nas-valerio.local');
+  expect(field.attributes('aria-describedby')).toBe('wizard_nas_address');
+
+  await field.setValue('the attic');
+  await wrapper.setProps({ name: 'the attic' });
+  expect(wrapper.find('[data-testid="wizard_nas_address"]').exists()).toBe(false);
+  expect(field.attributes('aria-describedby')).toBeUndefined();
+});

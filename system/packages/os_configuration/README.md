@@ -51,6 +51,7 @@ The NAS installs only missing dependencies, without recommended packages:
 | `parted`, `e2fsprogs` | Initializes explicitly selected data disks        |
 | `smartmontools`       | Reads disk health                                 |
 | `cryptsetup`          | Encrypts the data disks with LUKS2                |
+| `avahi-daemon`        | Announces the NAS as `<name>.local` (mDNS)        |
 
 Pre-existing packages, including cron, Bluetooth and modem support, are preserved. The installers
 record packages and dependencies added by the NAS, including partial failed installations.
@@ -79,6 +80,8 @@ it did not exist before the NAS.
 web ports, local SSH, established traffic, loopback, DHCP, DNS, NTP and ICMP. Outbound HTTP/HTTPS
 is allowed for root, APT, the launcher and authorized application cgroups. Application grants
 control SMTP and sync access. Dynamic sets control shared folders, sync and NAS discovery.
+mDNS (UDP 5353) is open only to the local network and its multicast group, so avahi-daemon can
+announce the NAS as `<name>.local`.
 
 `nas_launcher` is the separate allowed-address filter. Firewall removal deletes both NAS tables
 before any package purge can remove `nft`. Inspection or deletion errors are failures, not proof

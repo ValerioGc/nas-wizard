@@ -65,7 +65,15 @@ function silent() {
 }
 
 /** Fakes of systemd and of the system, which record each call. */
-function machine(options: { updating?: boolean; apps?: string; wizard?: boolean } = {}) {
+function machine(
+  options: {
+    updating?: boolean;
+    apps?: string;
+    wizard?: boolean;
+    address?: string;
+    route?: string;
+  } = {},
+) {
   const calls = join(temp.path, 'calls');
   const state = join(temp.path, 'state');
   mkdirSync(state, { recursive: true });
@@ -90,8 +98,8 @@ function machine(options: { updating?: boolean; apps?: string; wizard?: boolean 
     temp.path,
     'ip',
     `case "$*" in
-       *address*) echo '2: eth0    inet 192.168.1.14/24 scope global eth0' ;;
-       *route*) echo 'default via 192.168.1.1 dev eth0' ;;
+       *address*) echo '2: eth0    inet ${options.address ?? '192.168.1.14/24'} scope global eth0' ;;
+       *route*) echo '${options.route ?? 'default via 192.168.1.1 dev eth0'}' ;;
      esac`,
   );
   const home = join(temp.path, 'home');
@@ -130,7 +138,10 @@ describe('tools/nas-status.sh', () => {
     expect(stdout).toContain('[ok]   nas-os.service active (running)');
     expect(stdout).toContain(`[ok]   the launcher answers on 127.0.0.1:${port}`);
     expect(stdout).toContain(`[ok]   the HTTPS port ${port} accepts connections`);
-    expect(stdout).toContain('[ok]   address eth0 192.168.1.14/24');
+    expect(stdout).toContain(
+      '[ok]   address eth0 192.168.1.14/24, the NAS is at http://192.168.1.14',
+    );
+    expect(stdout).toContain('[ok]   default route via 192.168.1.1 dev eth0');
     expect(stdout).toContain('[ok]   no check after an update is pending');
     if (process.getuid?.() !== 0) {
       expect(stdout).toContain('Run it with sudo to see everything.');
@@ -147,6 +158,21 @@ describe('tools/nas-status.sh', () => {
     expect(stdout).toMatch(/\[KO\] {3}the launcher does not answer on 127\.0\.0\.1:\d+/);
     expect(stdout).toMatch(/\[KO\] {3}the gateway does not answer on port \d+/);
     expect(stdout).toContain('sudo ~/nas-tools/nas-restart.sh');
+  });
+
+  it('flags the address the NAS gives itself when no DHCP server answers', () => {
+    const nas = machine({
+      address: '169.254.40.123/16',
+      route: 'default dev eth0 scope link src 169.254.40.123 metric 1001002',
+    });
+    const { code, stdout } = run(STATUS, { env: nas.env(silent()) });
+
+    expect(code).not.toBe(0);
+    expect(stdout).toContain(
+      '[KO]   address eth0 169.254.40.123/16 is self-assigned, no DHCP server answered on eth0',
+    );
+    expect(stdout).toContain('has no router, the NAS cannot reach the internet');
+    expect(stdout).not.toContain('the NAS is at http://169.254');
   });
 
   it('tells about a pending check after an update, and how to turn it off', () => {
@@ -261,8 +287,19 @@ describe('tools/nas-restart.sh', () => {
     expect(nas.calls()).toContain('systemctl restart nas-os.service nas-os-gateway.service\n');
     expect(stdout).toContain('[ok]   the launcher answers');
     expect(stdout).toContain('The NAS answers again.');
+    expect(stdout).toContain('Open it at http://192.168.1.14');
     expect(nas.calls()).not.toMatch(DEBIAN);
     expect(nas.calls()).not.toContain('nas-os-base-firewall');
+  });
+
+  it('says when the NAS answers but has no address on the local network', () => {
+    const nas = machine({ address: '169.254.40.123/16' });
+    const port = healthy();
+    const { code, stdout } = run(RESTART, { env: nas.env(port) });
+
+    expect(code).toBe(0);
+    expect(stdout).not.toContain('Open it at');
+    expect(stdout).toContain('The NAS has no address on the local network');
   });
 
   it('says so when the NAS still does not answer', () => {

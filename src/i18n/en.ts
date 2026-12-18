@@ -53,6 +53,7 @@ export default {
       label: 'Name of the NAS',
       invalid:
         'Up to 63 characters among letters, numbers and hyphens, without a leading or trailing hyphen.',
+      address: 'On the local network the NAS will also open at {host}.',
     },
     language: {
       label: 'Language',

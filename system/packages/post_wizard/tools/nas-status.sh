@@ -29,7 +29,7 @@ readonly NAS_UNITS=(
   nas-os-storage-crypt.socket nas-os-terminal.socket nas-os-storage.timer nas-os-screen.service
   nas-os-wifi.service nas-wizard.service nas-os-update.service nas-os-update-verify.service
 )
-readonly DEBIAN_UNITS=(ssh.service NetworkManager.service polkit.service getty@tty1.service
+readonly DEBIAN_UNITS=(ssh.service NetworkManager.service polkit.service getty@tty1.service avahi-daemon.service
   smbd.service)
 readonly LOGGED_UNITS=(nas-os nas-os-gateway nas-os-base-firewall nas-os-update
   nas-os-update-verify nas-wizard)
@@ -162,16 +162,28 @@ report() {
 
   section 'Network'
   if command -v ip >/dev/null; then
-    local addresses
-    addresses=$(ip -4 -o address show scope global 2>/dev/null | awk '{ print $2 " " $4 }')
-    if [[ -n $addresses ]]; then
-      while IFS= read -r line; do ok "address $line"; done <<<"$addresses"
-    else
-      no 'no interface has an IPv4 address'
-    fi
+    local addresses line
+    addresses=$(ip -4 -o address show 2>/dev/null | awk '$2 != "lo" { print $2 " " $4 }')
+    while IFS= read -r line; do
+      [[ -n $line ]] || continue
+      # A 169.254 address is the one the NAS gives itself when no DHCP server answers.
+      if [[ ${line#* } == 169.254.* ]]; then
+        no "address $line is self-assigned, no DHCP server answered on ${line%% *}. Check the cable, the router or the network of the virtual machine"
+      else
+        local address=${line#* }
+        ok "address $line, the NAS is at http://${address%/*}"
+      fi
+    done <<<"$addresses"
+    [[ -n $addresses ]] || no 'no interface has an IPv4 address'
     local route
     route=$(ip -4 route show default 2>/dev/null | head -n 1)
-    if [[ -n $route ]]; then ok "default route ${route#default }"; else no 'no default route'; fi
+    if [[ -z $route ]]; then
+      no 'no default route'
+    elif [[ $route == *' via '* ]]; then
+      ok "default route ${route#default }"
+    else
+      no "default route ${route#default } has no router, the NAS cannot reach the internet"
+    fi
   else
     skip 'ip is not installed'
   fi
