@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { compressInterface } from './compress_interface.mjs';
 import { pruneAssets } from './prune_assets.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
@@ -30,6 +31,7 @@ cpSync(join(root, 'install.sh'), join(staging, 'install.sh'));
 cpSync(join(root, 'system', 'packages'), join(staging, 'packages'), { recursive: true });
 cpSync(binary, join(staging, 'wizard', 'bin', 'nas-wizard'));
 cpSync(ui, join(staging, 'wizard', 'ui'), { recursive: true });
+compressInterface(join(staging, 'wizard', 'ui'));
 cpSync(join(assets, manual), join(staging, manual));
 
 execFileSync('tar', ['--owner=0', '--group=0', '-czf', join(assets, archive), '-C', staging, '.'], {

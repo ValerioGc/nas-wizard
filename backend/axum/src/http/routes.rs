@@ -80,7 +80,15 @@ async fn setup_page() -> impl IntoResponse {
 
 async fn page(State(state): State<AppState>, request: Request) -> Response {
     match &state.config.ui_dir {
-        Some(root) => interface::serve(root, request.method(), request.uri().path()).await,
+        Some(root) => {
+            interface::serve(
+                root,
+                request.method(),
+                request.uri().path(),
+                request.headers(),
+            )
+            .await
+        }
         None => StatusCode::NOT_FOUND.into_response(),
     }
 }
