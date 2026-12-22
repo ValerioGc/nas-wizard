@@ -109,7 +109,7 @@ export default {
     },
     warning: 'Inizializzare un disco cancella tutto il suo contenuto.',
     encryptionNote:
-      'Il wizard prepara i dischi senza cifratura. Dopo l’accesso puoi cifrare un disco interno dall’app Dischi, che usa una connessione HTTPS, scegliendo la password, la chiave di recupero e lo sblocco automatico all’avvio. La cifratura cancella il contenuto del disco, quindi conviene farla prima di copiarci i dati.',
+      'Il wizard prepara i dischi senza cifratura. Dopo l’accesso un disco interno si cifra dall’app Dischi, che usa una connessione HTTPS, con la scelta di password, chiave di recupero e sblocco automatico all’avvio. La cifratura cancella il contenuto del disco, quindi va eseguita prima di copiarvi i dati.',
   },
   token: {
     title: 'Token delle release',

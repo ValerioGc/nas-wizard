@@ -11,8 +11,9 @@
 set -euo pipefail
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-# Where the installations of the launcher and of the gateway leave their tools.
+# Where the installations of the launcher, of the gateway and of the encryption engine leave their tools.
 readonly LAUNCHER_TOOLS=${NAS_LAUNCHER_TOOLS:-/usr/local/lib/nas-os}
+readonly CIPHER_TOOLS=${NAS_CIPHER_TOOLS:-/usr/local/lib/nas-cipher}
 readonly GATEWAY_TOOLS=${NAS_GATEWAY_TOOLS:-/usr/local/lib/nas-os-gateway}
 readonly WIZARD_STATE=/var/lib/nas-wizard
 
@@ -50,6 +51,7 @@ if ! $confirmed; then
 This removes from the machine:
   - the token of the private releases
   - the launcher and the gateway, their units and their permissions
+  - the encryption engine, while its keys stay in /var/lib/private/nas-cipher
   - the database, the account, the catalogue, the backups, the installed applications and their data
   - the wizard installed on the machine and its unit
   - the screen for a monitor connected to the NAS
@@ -73,8 +75,8 @@ fi
 busy=$(systemctl list-units --plain --no-legend --state=active,activating,deactivating,reloading \
   'nas-os-reset.service' 'nas-os-update.service' 'nas-os-update-verify.service' 'nas-os-apt@*.service' 'nas-os-app-packages@*.service' \
   'nas-os-storage-initialize.service' 'nas-os-storage-rename.service' 'nas-os-storage-eject.service' \
-  'nas-os-storage-crypt@*.service')
-[[ -z $busy ]] || fail 'wait for NAS reset, updates, package installation or disk operations before uninstalling'
+  'nas-os-storage-crypt@*.service' 'nas-os-cipher@*.service')
+[[ -z $busy ]] || fail 'wait for NAS reset, updates, package installation, disk or encryption engine operations before uninstalling'
 [[ ! -e /var/lib/nas-os/update-verify/pending ]] ||
   fail 'an update waits for its check after the restart, restart the NAS first, nothing was removed'
 
@@ -117,6 +119,15 @@ done
 say "Token"
 rm -f /etc/credstore.encrypted/nas-os.launcher-token
 rmdir /etc/credstore.encrypted 2>/dev/null || true
+
+# Before the launcher, whose removal deletes the user the engine hands its socket to. The keys stay,
+# so a later installation opens the files encrypted with them again.
+say "Encryption engine"
+if [[ -x $CIPHER_TOOLS/uninstall.sh ]]; then
+  "$CIPHER_TOOLS/uninstall.sh"
+else
+  echo "   not installed"
+fi
 
 # The answer on the input is for an installed launcher or gateway older than --yes.
 say "Launcher"

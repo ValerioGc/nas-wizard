@@ -109,7 +109,7 @@ export default {
     },
     warning: 'Initializing a disk erases all of its content.',
     encryptionNote:
-      'The wizard prepares the disks without encryption. After signing in you can encrypt an internal disk in the Disks app, which uses an HTTPS connection, and choose its password, its recovery key and whether it unlocks by itself at startup. Encryption erases the content of the disk, so do it before copying data onto it.',
+      'The wizard prepares the disks without encryption. After the sign-in an internal disk is encrypted from the Disks app, which uses an HTTPS connection, with the choice of password, recovery key and automatic unlock at startup. Encryption erases the content of the disk, so it has to happen before any data is copied onto it.',
   },
   token: {
     title: 'Release token',

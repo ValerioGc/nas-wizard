@@ -6,6 +6,7 @@ import type { UserConfig } from 'vite';
 import combineSelectors from 'postcss-combine-duplicated-selectors';
 import purgecss from '@fullhuman/postcss-purgecss';
 import cssnano from 'cssnano';
+import defaultPreset from 'cssnano/presets/default';
 
 export const commonConfig: UserConfig = {
   plugins: [vue()],
@@ -26,7 +27,7 @@ export const commonConfig: UserConfig = {
           },
           defaultExtractor: (content) => content.match(/[\w-/:]+(?<!:)/g) ?? [],
         }),
-        cssnano({ preset: 'default' }),
+        cssnano({ preset: defaultPreset }),
       ],
     },
   },

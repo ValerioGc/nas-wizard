@@ -654,6 +654,7 @@ describe('uninstall.sh', () => {
     const script = readFileSync(join(OS_CONFIGURATION, '..', 'uninstall.sh'), 'utf8');
     const order = [
       'rm -f /etc/credstore.encrypted/nas-os.launcher-token',
+      '"$CIPHER_TOOLS/uninstall.sh"\n',
       '$LAUNCHER_TOOLS/uninstall.sh" --purge',
       '$GATEWAY_TOOLS/uninstall.sh" --purge',
       '$configuration/scripts/screen.sh" --remove',
@@ -688,6 +689,16 @@ describe('uninstall.sh', () => {
 
     expect(script).toContain(`"$LAUNCHER_TOOLS/uninstall.sh" --purge --yes <<<'delete'`);
     expect(script).toContain(`"$GATEWAY_TOOLS/uninstall.sh" --purge --yes <<<'delete'`);
+  });
+
+  it('removes the encryption engine before the launcher and keeps its keys', () => {
+    const script = readFileSync(join(OS_CONFIGURATION, '..', 'uninstall.sh'), 'utf8');
+
+    expect(script).toContain("'nas-os-cipher@*.service'");
+    expect(script).not.toMatch(/CIPHER_TOOLS\/uninstall\.sh"? --purge/);
+    expect(script.indexOf('say "Encryption engine"')).toBeLessThan(
+      script.indexOf('say "Launcher"'),
+    );
   });
 
   it('waits for an update and its check, and goes on when the terminal goes away', () => {
