@@ -80,7 +80,7 @@ describe('installation', () => {
     });
 
     expect(wrapper.get('[data-testid="wizard_install_download_gateway"]').text()).toContain(
-      'Scaricamento del gateway',
+      'Download del gateway',
     );
     expect(wrapper.get('[data-testid="wizard_install_download_gateway"]').text()).toContain(
       'version 0.1.7',

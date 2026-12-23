@@ -151,8 +151,8 @@ export default {
     simulated: 'Configurazione simulata, nessuna installazione eseguita.',
     handover: 'Apertura dell’interfaccia del NAS in corso',
     steps: {
-      downloadGateway: 'Scaricamento del gateway',
-      downloadUi: 'Scaricamento del launcher',
+      downloadGateway: 'Download del gateway',
+      downloadUi: 'Download del launcher',
       installGateway: 'Installazione del gateway',
       installUi: 'Installazione del launcher',
       configure: 'Token, utente del terminale e dischi dati',
