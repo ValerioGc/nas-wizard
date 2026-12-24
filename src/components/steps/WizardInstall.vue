@@ -43,6 +43,26 @@ const STATES: Record<'done' | 'failed', string> = {
   failed: 'install.states.failed',
 };
 
+/** The detail the install script writes for a step, in the language of the interface. */
+function stepDetail(detail: string) {
+  const version = /^version (.+)$/.exec(detail)?.[1];
+  if (version) {
+    return t('install.details.version', { version });
+  }
+  const device = /^(\S+) ready$/.exec(detail)?.[1];
+  if (device) {
+    return t('install.details.ready', { device });
+  }
+  const known = new Map([
+    ['none', 'install.details.none'],
+    ['simulated', 'install.details.simulated'],
+    ['already there', 'install.details.alreadyThere'],
+    ['already configured', 'install.details.alreadyConfigured'],
+  ]);
+  const key = known.get(detail);
+  return key ? t(key) : detail;
+}
+
 const state = ref<WizardState>(props.initial);
 const root = ref<HTMLElement | null>(null);
 const retrying = ref(false);
@@ -151,8 +171,14 @@ watch(
         </svg>
         <CommonIcon v-else :src="ICONS[step.state]" size="small" :label="t(STATES[step.state])" />
         <span class="wizard_install_name">{{ t(LABELS[step.id]) }}</span>
-        <span v-if="step.state === 'done' && step.detail" class="muted">{{ step.detail }}</span>
-        <pre v-if="step.state === 'failed'" class="wizard_install_detail">{{ step.detail }}</pre>
+        <span v-if="step.state === 'done' && step.detail" class="muted">
+          {{ stepDetail(step.detail) }}
+        </span>
+        <div v-if="step.state === 'failed'" class="wizard_install_failure">
+          <p>{{ t('install.failed') }}</p>
+          <p v-if="step.detail" class="muted">{{ t('install.reason') }}</p>
+          <pre v-if="step.detail" class="wizard_install_detail">{{ step.detail }}</pre>
+        </div>
       </li>
     </ul>
 
@@ -216,8 +242,17 @@ watch(
   border-color: var(--accent);
 }
 
-.wizard_install_detail {
+.wizard_install_failure {
+  @extend %stack;
   flex-basis: 100%;
+  gap: $space_2;
+
+  p {
+    margin: 0;
+  }
+}
+
+.wizard_install_detail {
   margin: 0;
   overflow-x: auto;
   color: var(--status-error);

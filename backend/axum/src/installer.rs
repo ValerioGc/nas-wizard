@@ -395,7 +395,12 @@ async fn post_wizard(state: &AppState, from: &str, request: &Request) -> Result<
     }
     let shown = output.lock().map(|kept| tail(&kept)).unwrap_or_default();
     if !status.success() {
-        return Err(format!("exit {}\n{shown}", status.code().unwrap_or(-1)));
+        // The last lines of the script say why it stopped. The exit code says it only without them.
+        return Err(if shown.is_empty() {
+            format!("exit {}", status.code().unwrap_or(-1))
+        } else {
+            shown
+        });
     }
     let wizard = state.wizard.lock().await;
     match wizard
@@ -456,10 +461,20 @@ pub async fn complete(
     match answer.status().as_u16() {
         200 => Ok(String::new()),
         409 => Ok("already configured".to_owned()),
-        status => Err(format!(
-            "the launcher answered {status}: {}",
-            answer.text().await.unwrap_or_default()
-        )),
+        status => Err(refusal(status, &answer.text().await.unwrap_or_default())),
+    }
+}
+
+/// Why the launcher refused the setup, the message of its JSON error when it sent one.
+pub fn refusal(status: u16, body: &str) -> String {
+    let message = serde_json::from_str::<serde_json::Value>(body)
+        .ok()
+        .and_then(|value| value.get("error")?.as_str().map(str::to_owned))
+        .unwrap_or_else(|| body.trim().to_owned());
+    if message.is_empty() {
+        format!("the launcher refused the setup ({status})")
+    } else {
+        format!("the launcher refused the setup ({status}), {message}")
     }
 }
 

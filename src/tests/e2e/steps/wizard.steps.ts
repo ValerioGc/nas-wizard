@@ -67,9 +67,9 @@ Then('the wizard downloads both releases and simulates the rest', async ({ page 
   await expect(page.getByTestId('wizard_go_to_login')).toBeEnabled();
   await page.getByTestId('wizard_go_to_login').click();
   await expect(page.getByTestId('wizard_simulated')).toBeVisible();
-  await expect(page.getByTestId('wizard_install_download_gateway')).toContainText('version 9.9.9');
-  await expect(page.getByTestId('wizard_install_download_ui')).toContainText('version 9.9.9');
-  await expect(page.getByTestId('wizard_install_install_ui')).toContainText('simulated');
+  await expect(page.getByTestId('wizard_install_download_gateway')).toContainText('versione 9.9.9');
+  await expect(page.getByTestId('wizard_install_download_ui')).toContainText('versione 9.9.9');
+  await expect(page.getByTestId('wizard_install_install_ui')).toContainText('simulato');
   await expect(page.locator('[data-state="done"]')).toHaveCount(10);
 });
 

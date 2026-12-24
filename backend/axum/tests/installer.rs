@@ -272,7 +272,22 @@ async fn ends_the_configuration_on_the_launcher_once_it_answers() {
 
     settings.launcher = launcher(500).await;
     let refused = complete(&settings, Language::It, Theme::Dark, "attic").await;
-    assert!(refused.unwrap_err().contains("500: refused"));
+    assert_eq!(
+        refused.unwrap_err(),
+        "the launcher refused the setup (500), refused"
+    );
+}
+
+#[test]
+fn a_refusal_of_the_launcher_keeps_only_its_message() {
+    assert_eq!(
+        refusal(
+            503,
+            r#"{"error":"cannot apply the NAS hostname: invalid NAS hostname"}"#
+        ),
+        "the launcher refused the setup (503), cannot apply the NAS hostname: invalid NAS hostname"
+    );
+    assert_eq!(refusal(502, "  "), "the launcher refused the setup (502)");
 }
 
 #[tokio::test]

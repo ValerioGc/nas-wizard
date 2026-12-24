@@ -83,7 +83,7 @@ describe('installation', () => {
       'Download del gateway',
     );
     expect(wrapper.get('[data-testid="wizard_install_download_gateway"]').text()).toContain(
-      'version 0.1.7',
+      'versione 0.1.7',
     );
     expect(wrapper.get('[data-testid="wizard_install_install_ui"]').attributes('data-state')).toBe(
       'running',
@@ -104,12 +104,33 @@ describe('installation', () => {
     wrapper.unmount();
   });
 
+  it('writes the details of the script in the language of the interface', () => {
+    const steps: InstallStep[] = [
+      { id: 'disks', state: 'done', detail: 'none' },
+      { id: 'account', state: 'done', detail: 'already there' },
+      { id: 'complete', state: 'done', detail: 'already configured' },
+      { id: 'configure', state: 'done', detail: 'sdb ready' },
+      { id: 'certificate', state: 'done', detail: 'something new' },
+    ];
+    const wrapper = mount(WizardInstall, { props: { initial: state('installing', steps) } });
+    const detail = (id: string) => wrapper.get(`[data-testid="wizard_install_${id}"]`).text();
+
+    expect(detail('disks')).toContain('nessuno');
+    expect(detail('disks')).not.toContain('none');
+    expect(detail('account')).toContain('già presente');
+    expect(detail('complete')).toContain('Nome, lingua e tema del NAS');
+    expect(detail('complete')).toContain('già configurato');
+    expect(detail('configure')).toContain('sdb pronto');
+    expect(detail('certificate')).toContain('something new');
+    wrapper.unmount();
+  });
+
   it('shows why a step failed and starts again from it', async () => {
     const shown: Element[] = [];
     Element.prototype.scrollIntoView = function (this: Element) {
       shown.push(this);
     };
-    const failed = { ...launcher, state: 'failed' as const, detail: 'exit 1\nno space left' };
+    const failed = { ...launcher, state: 'failed' as const, detail: 'no space left' };
     const wrapper = mount(WizardInstall, {
       props: { initial: state('failed', [gateway, failed]) },
     });
@@ -117,9 +138,10 @@ describe('installation', () => {
     expect(shown.at(-1)?.getAttribute('data-testid')).toBe('wizard_retry');
     Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
 
-    expect(wrapper.get('[data-testid="wizard_install_install_ui"]').text()).toContain(
-      'no space left',
-    );
+    const step = wrapper.get('[data-testid="wizard_install_install_ui"]').text();
+    expect(step).toContain('Passaggio non riuscito');
+    expect(step).toContain('Causa tecnica');
+    expect(step).toContain('no space left');
     vi.mocked(request).mockResolvedValue(state('installing', [gateway, launcher]));
     await wrapper.get('[data-testid="wizard_retry"]').trigger('click');
     await flushPromises();

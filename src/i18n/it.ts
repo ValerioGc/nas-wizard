@@ -137,7 +137,7 @@ export default {
     passwordSet: 'Impostata',
     complete: 'Completa',
     installNote:
-      'Al termine vengono installati gateway e launcher, salvati il token, l’account e l’utente del terminale, quindi si apre l’interfaccia del NAS.',
+      'La procedura prosegue con l’installazione del NAS e al termine apre l’interfaccia.',
     failed: 'Configurazione non avviata ({reason}).',
     disks: {
       label: 'Dischi da inizializzare',
@@ -146,8 +146,9 @@ export default {
   },
   install: {
     title: 'Installazione del NAS',
-    intro:
-      'Installazione e configurazione del NAS in corso. L’operazione può richiedere alcuni minuti e la pagina si aggiorna automaticamente.',
+    intro: 'Installazione in corso, servono alcuni minuti. Al termine si apre l’accesso al NAS.',
+    failed: 'Passaggio non riuscito. Il pulsante Riprova riprende l’installazione da questo punto.',
+    reason: 'Causa tecnica',
     simulated: 'Configurazione simulata, nessuna installazione eseguita.',
     handover: 'Apertura dell’interfaccia del NAS in corso',
     steps: {
@@ -159,8 +160,16 @@ export default {
       disks: 'Inizializzazione dei dischi dati',
       account: 'Account del NAS',
       certificate: 'Autorità HTTPS del NAS',
-      complete: 'Lingua e tema del launcher',
+      complete: 'Nome, lingua e tema del NAS',
       handover: 'Avvio del gateway',
+    },
+    details: {
+      version: 'versione {version}',
+      none: 'nessuno',
+      simulated: 'simulato',
+      alreadyThere: 'già presente',
+      alreadyConfigured: 'già configurato',
+      ready: '{device} pronto',
     },
     states: {
       pending: 'In attesa',

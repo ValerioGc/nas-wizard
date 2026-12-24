@@ -395,14 +395,8 @@ onMounted(load);
 
 .wizard_summary_note {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: $space_2;
-
-  :deep(.common_icon) {
-    width: 2lh;
-    height: 2lh;
-    flex-shrink: 0;
-  }
 }
 
 </style>
