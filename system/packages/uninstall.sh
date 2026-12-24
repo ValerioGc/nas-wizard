@@ -85,13 +85,16 @@ busy=$(systemctl list-units --plain --no-legend --state=active,activating,deacti
 readonly JOB=nas-os-uninstall.service
 if [[ ${NAS_UNINSTALL_DETACHED:-} != 1 ]]; then
   self=$(readlink -f -- "${BASH_SOURCE[0]}")
-  install -m 0600 /dev/null "$LOG"
+  # Appended, never emptied, so a removal that stopped keeps its lines for the next attempt.
+  touch -- "$LOG"
+  chmod 0600 -- "$LOG"
+  tail_from=$(($(wc -l <"$LOG") + 1))
   systemctl reset-failed "$JOB" 2>/dev/null || true
   systemd-run --unit="$JOB" --service-type=exec --quiet --setenv=NAS_UNINSTALL_DETACHED=1 \
     --property=StandardOutput=append:"$LOG" --property=StandardError=append:"$LOG" \
     /bin/bash "$self" --yes || fail 'the removal could not be started, nothing was removed'
   printf 'The removal runs as %s and goes on if this terminal closes. Its log is %s\n' "$JOB" "$LOG"
-  tail -n +1 -F -- "$LOG" 2>/dev/null &
+  tail -n +"$tail_from" -F -- "$LOG" 2>/dev/null &
   follower=$!
   trap 'kill "$follower" 2>/dev/null || true' EXIT
   while [[ $(systemctl show -p ActiveState --value "$JOB") =~ ^(active|activating|deactivating)$ ]]; do
