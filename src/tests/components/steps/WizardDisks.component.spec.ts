@@ -41,7 +41,7 @@ describe('WizardDisks', () => {
     await wrapper.get('[data-testid="wizard_disk_sdb_plain"]').trigger('click');
     expect(wrapper.props('modelValue')).toEqual({ sdb: 'plain' });
     expect(wrapper.get('[data-testid="wizard_disk_sdb_state"]').text()).toContain('To initialize');
-    expect(wrapper.text()).toContain('erases all of its content');
+    expect(wrapper.text()).toContain('erases all the content of the disk');
   });
 
   it('says that the encryption is set up later in the Disks app', () => {

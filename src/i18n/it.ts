@@ -23,12 +23,12 @@ export default {
   welcome: {
     title: 'Configurazione iniziale',
     intro:
-      'Configurazione guidata del NAS. In pochi passaggi si impostano l’account amministratore, la rete e i dischi, poi si installano i servizi.',
+      'Configurazione guidata di account amministratore, rete e dischi, seguita dall’installazione dei servizi.',
     configure: 'Configura',
   },
   account: {
     title: 'Account amministratore',
-    intro: 'Account amministratore con cui si accede al NAS e se ne gestiscono le impostazioni.',
+    intro: 'Credenziali per l’accesso al NAS e la gestione delle impostazioni.',
     fields: {
       username: 'Nome utente',
       password: 'Password',
@@ -48,12 +48,12 @@ export default {
   appearance: {
     title: 'Nome, lingua e tema',
     intro:
-      'Nome del NAS in rete, lingua e tema dell’interfaccia. Tutti i valori sono modificabili in seguito dalle impostazioni.',
+      'Nome del NAS in rete, lingua e tema dell’interfaccia, modificabili in seguito dalle impostazioni.',
     name: {
       label: 'Nome del NAS',
       invalid:
         'Fino a 63 caratteri tra lettere, numeri e trattini, senza trattino iniziale o finale.',
-      address: 'Dalla rete locale il NAS si aprirà anche con l’indirizzo {host}.',
+      address: 'Nella rete locale il NAS sarà raggiungibile anche da {host}.',
     },
     language: {
       label: 'Lingua',
@@ -95,7 +95,7 @@ export default {
   disks: {
     title: 'Dischi dati',
     intro:
-      'Dischi vuoti da preparare per i dati. I dischi con dati restano come sono e compaiono nell’app File. Il passaggio è facoltativo.',
+      'Dischi vuoti da inizializzare per i dati. I dischi che contengono già dati restano invariati e sono disponibili nell’app File. Il passaggio è facoltativo.',
     none: 'Nessun disco dati vuoto collegato.',
     state: {
       inUse: 'In uso',
@@ -107,36 +107,36 @@ export default {
       keep: 'Lascia così',
       plain: 'Inizializza',
     },
-    warning: 'Inizializzare un disco cancella tutto il suo contenuto.',
+    warning: 'L’inizializzazione cancella tutto il contenuto del disco.',
     encryptionNote:
-      'Il wizard prepara i dischi senza cifratura. Dopo l’accesso un disco interno si cifra dall’app Dischi, che usa una connessione HTTPS, con la scelta di password, chiave di recupero e sblocco automatico all’avvio. La cifratura cancella il contenuto del disco, quindi va eseguita prima di copiarvi i dati.',
+      'I dischi vengono inizializzati senza cifratura. La cifratura si attiva dopo l’accesso, dall’app Dischi, e cancella il contenuto del disco, quindi va eseguita prima di copiarvi i dati.',
   },
   token: {
     title: 'Token delle release',
     intro:
-      'Token GitHub per scaricare gateway e launcher e, in seguito, le release private del launcher e delle applicazioni. Il token salvato non è più visualizzabile.',
+      'Token GitHub per il download di gateway, launcher e applicazioni da repository privati. Dopo il salvataggio non è più visualizzabile.',
     field: 'Token',
     invalid: 'Il token non può contenere spazi.',
     check: 'Verifica',
-    emptyNote: 'Senza token si possono scaricare solo release pubbliche.',
+    emptyNote: 'Senza token è possibile scaricare solo release pubbliche.',
     set: 'Impostato',
     notSet: 'Nessuno',
     access: {
       ok: 'Accessibile',
       refused: 'Token rifiutato',
       forbidden: 'Permessi mancanti',
-      missing: 'Nessuna release o repository non visibile',
+      missing: 'Release assente o repository non accessibile',
       unreachable: 'Non raggiungibile',
     },
   },
   summary: {
     title: 'Riepilogo',
-    intro: 'Riepilogo delle scelte effettuate, da confermare per completare la configurazione.',
+    intro: 'Riepilogo delle scelte da confermare.',
     connection: 'Connessione',
     noConnection: 'Non connessa',
     passwordSet: 'Impostata',
     complete: 'Completa',
-    installNote: 'Al termine della procedura verranno installati i componenti del NAS.',
+    installNote: 'Dopo la conferma vengono installati i componenti del NAS.',
     failed: 'Configurazione non avviata ({reason}).',
     disks: {
       label: 'Dischi da inizializzare',
@@ -146,7 +146,7 @@ export default {
   install: {
     title: 'Installazione del NAS',
     intro:
-      'Installazione dei componenti del NAS in corso. L’operazione può richiedere alcuni minuti, al termine viene aperta la pagina di accesso.',
+      'Installazione dei componenti del NAS in corso. L’operazione può richiedere alcuni minuti e al termine si apre la pagina di accesso.',
     failed: 'Passaggio non riuscito. Il pulsante Riprova riprende l’installazione da questo punto.',
     reason: 'Causa tecnica',
     simulated: 'Configurazione simulata, nessuna installazione eseguita.',
@@ -183,7 +183,7 @@ export default {
     simulated: 'Configurazione simulata, nessun certificato disponibile.',
     authority: {
       title: 'Autorità del NAS',
-      note: 'Il NAS è raggiungibile in HTTPS con un certificato firmato da questa autorità. L’installazione dell’autorità come attendibile nel sistema o nel browser evita l’avviso di connessione non sicura.',
+      note: 'Autorità che firma il certificato HTTPS del NAS. Installata come attendibile nel sistema o nel browser, evita l’avviso di connessione non sicura.',
       download: 'Scarica il certificato dell’autorità',
     },
     goToLogin: 'Vai all’accesso',

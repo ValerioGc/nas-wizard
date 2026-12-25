@@ -21,14 +21,14 @@ export default {
     },
   },
   welcome: {
-    title: 'First configuration',
+    title: 'Initial setup',
     intro:
-      'Guided setup of the NAS. A few steps set up the administrator account, the network and the disks, then install the services.',
+      'Guided setup of administrator account, network and disks, followed by the installation of the services.',
     configure: 'Configure',
   },
   account: {
     title: 'Administrator account',
-    intro: 'The administrator account used to sign in to the NAS and manage its settings.',
+    intro: 'Credentials to sign in to the NAS and manage its settings.',
     fields: {
       username: 'Username',
       password: 'Password',
@@ -48,12 +48,12 @@ export default {
   appearance: {
     title: 'Name, language and theme',
     intro:
-      'Network name of the NAS, language and theme of the interface. All values can be changed later in the settings.',
+      'Network name of the NAS, language and theme of the interface. They can be changed later in the settings.',
     name: {
       label: 'Name of the NAS',
       invalid:
         'Up to 63 characters among letters, numbers and hyphens, without a leading or trailing hyphen.',
-      address: 'On the local network the NAS will also open at {host}.',
+      address: 'On the local network the NAS will also be reachable at {host}.',
     },
     language: {
       label: 'Language',
@@ -87,7 +87,7 @@ export default {
     connect: 'Connect',
     connecting: 'Connecting',
     wifiNote: {
-      noDevice: 'No Wi-Fi network card found',
+      noDevice: 'No Wi-Fi network adapter found',
       noNetworkManager: 'Wi-Fi management unavailable on the NAS',
       unavailable: 'Wi-Fi network list unavailable',
     },
@@ -95,7 +95,7 @@ export default {
   disks: {
     title: 'Data disks',
     intro:
-      'Empty disks to prepare for data. Disks with data stay as they are and appear in Files. This step is optional.',
+      'Empty disks to initialize for data. Disks that already hold data stay unchanged and are available in the Files app. This step is optional.',
     none: 'No empty data disk is connected.',
     state: {
       inUse: 'In use',
@@ -107,14 +107,14 @@ export default {
       keep: 'Leave as it is',
       plain: 'Initialize',
     },
-    warning: 'Initializing a disk erases all of its content.',
+    warning: 'Initialization erases all the content of the disk.',
     encryptionNote:
-      'The wizard prepares the disks without encryption. After the sign-in an internal disk is encrypted from the Disks app, which uses an HTTPS connection, with the choice of password, recovery key and automatic unlock at startup. Encryption erases the content of the disk, so it has to happen before any data is copied onto it.',
+      'The disks are initialized without encryption. Encryption is turned on after the sign-in, from the Disks app, and erases the content of the disk, so it has to be done before copying data onto it.',
   },
   token: {
     title: 'Release token',
     intro:
-      'GitHub token used to download gateway and launcher and, later, the private releases of the launcher and of the applications. The saved token cannot be displayed.',
+      'GitHub token to download gateway, launcher and applications from private repositories. Once saved it cannot be displayed.',
     field: 'Token',
     invalid: 'The token cannot contain spaces.',
     check: 'Check',
@@ -125,18 +125,18 @@ export default {
       ok: 'Readable',
       refused: 'Token refused',
       forbidden: 'Missing permissions',
-      missing: 'No release or repository not visible',
+      missing: 'No release, or repository not accessible',
       unreachable: 'Unreachable',
     },
   },
   summary: {
     title: 'Summary',
-    intro: 'A summary of the choices made, to be confirmed to complete the configuration.',
+    intro: 'Summary of the choices to confirm.',
     connection: 'Connection',
     noConnection: 'Not connected',
     passwordSet: 'Set',
     complete: 'Complete',
-    installNote: 'At the end of the setup the components of the NAS will be installed.',
+    installNote: 'Once confirmed, the components of the NAS are installed.',
     failed: 'Configuration not started ({reason}).',
     disks: {
       label: 'Disks to initialize',
@@ -146,7 +146,7 @@ export default {
   install: {
     title: 'Installing the NAS',
     intro:
-      'The components of the NAS are being installed. This can take a few minutes, the sign-in page opens at the end.',
+      'Installation of the NAS components in progress. It can take a few minutes, then the sign-in page opens.',
     failed: 'Step failed. Retry resumes the installation from this point.',
     reason: 'Technical cause',
     simulated: 'Simulated configuration, nothing installed.',
@@ -183,7 +183,7 @@ export default {
     simulated: 'Simulated configuration, no certificate available.',
     authority: {
       title: 'Authority of the NAS',
-      note: 'The NAS is reachable over HTTPS with a certificate signed by this authority. Installing the authority as trusted in the system or in the browser avoids the insecure connection warning.',
+      note: 'Authority that signs the HTTPS certificate of the NAS. Once installed as trusted in the system or in the browser, it avoids the insecure connection warning.',
       download: 'Download the certificate of the authority',
     },
     goToLogin: 'Go to sign-in',
