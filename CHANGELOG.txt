@@ -5,6 +5,36 @@ All notable changes to the wizard of nas-os are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.8]
+
+- Improved the messages shown during the installation.
+
+## [0.9.7]
+
+- Revised the Italian texts of the download steps.
+
+## [0.9.6]
+
+- The removal of the NAS takes away the encryption engine and keeps its keys.
+- Updated the dependencies.
+
+## [0.9.5]
+
+- The files of the interface are served compressed with gzip.
+
+## [0.9.4]
+
+- The NAS is announced as `<name>.local` on the local network.
+
+## [0.9.3]
+
+- Improved the selection of the data disks.
+
+## [0.9.2]
+
+- Improved the error handling and the messages of the installation and removal scripts.
+- Revised the documentation.
+
 ## [0.9.1]
 
 - Updated WizardDisks interface to remove encryption property.
