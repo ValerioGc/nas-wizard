@@ -93,15 +93,14 @@ The base service loads its own rules and does not activate the distribution's in
 ## Reset and removal
 
 The settings reset keeps the wizard and its required operating-system support. It stops the NAS
-services, storage timer and storage udev trigger, removes the allowed-address filter and wireless helper, clears dynamic grants,
-removes NAS application packages, restores the original hostname/network/Samba configuration
-and service states, and removes NAS account/application data, binaries and service units for the
-launcher and gateway. It also removes stale NAS sockets, lock files and downloaded wizard updates.
-Only mount points introduced by
-the NAS are unmounted; data files are not deleted. Both NAS firewall tables are removed, leaving
-the original firewall policy in place. The wizard is enabled for subsequent boots. When a new
-installation is confirmed, the existing post-wizard installer prepares NAS operating-system
-support and the base firewall again before downloading the gateway.
+services, storage timer and storage udev trigger, removes the allowed-address filter and wireless
+helper, clears dynamic grants, removes NAS application packages, restores the original
+hostname/network/Samba configuration and service states, and removes NAS account/application data,
+binaries and service units for the launcher and gateway. It also removes stale NAS sockets, lock
+files and downloaded wizard updates. Only mount points introduced by the NAS are unmounted; data
+files are not deleted. The base firewall stays loaded with its dynamic sets empty, and `install.sh`
+of this folder is applied again, so the machine ends as before the first configuration. The wizard
+is enabled for subsequent boots.
 
 Restoration never stops the network services (networking, NetworkManager, systemd-networkd,
 systemd-resolved, dhcpcd, wpa_supplicant): stopping them would cut the SSH session the removal runs

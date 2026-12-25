@@ -91,7 +91,8 @@ handing control to the gateway. Afterward, the launcher reopens it only while Se
 network discovery option is enabled.
 
 Behavior, checks, and verification limits are documented in
-[NAS Finder integration](../destkop-apps/nas-finder/NAS-INTEGRATION.md).
+[NAS Finder integration](../destkop-apps/nas-finder/NAS-INTEGRATION.md). Discovery does not change
+authentication, HTTPS, mTLS, or system access.
 
 ## Name on the local network
 
@@ -102,4 +103,3 @@ wizard, in lower case, and restarts avahi-daemon. The wizard shows the address u
 the name. The certificate of the gateway already covers `<name>.local`. Uninstall and factory
 reset restore the original hostname and restart avahi-daemon, and uninstall also removes it when
 the NAS added it.
-Discovery does not change authentication, HTTPS, mTLS, or system access.
