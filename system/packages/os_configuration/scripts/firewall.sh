@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-#
-# Installs the base firewall and loads it now and at every boot. With --remove it unloads it and
-# takes it away.
+# Installs the base firewall and loads it now and at every boot. --remove takes it away.
 #
 #   sudo scripts/firewall.sh [--dry-run | --remove]
 

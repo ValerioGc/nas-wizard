@@ -6,7 +6,6 @@ use std::sync::{
 };
 use tokio::sync::{Mutex, Notify};
 
-/// The steps of the installation, in order. `handover` is the last
 pub const STEPS: [&str; 10] = [
     "download_gateway",
     "download_ui",
@@ -61,7 +60,7 @@ pub enum Theme {
     Dark,
 }
 
-/// What the page sends once the choices are made.
+/// The choices of the page.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Configuration {
@@ -84,7 +83,6 @@ fn default_nas_name() -> String {
     "nas".to_owned()
 }
 
-/// The choices, checked, kept for the steps.
 #[derive(Debug, Clone)]
 pub struct Request {
     pub username: String,
@@ -97,7 +95,6 @@ pub struct Request {
     pub disks: Vec<Choice>,
 }
 
-/// What the page offers at the end
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Offer {

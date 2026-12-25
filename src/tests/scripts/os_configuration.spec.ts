@@ -26,7 +26,6 @@ function systemPackages(args: string[], installed: string[]) {
 }
 
 const state = () => join(temp.path, 'state');
-/** The video outputs of the machine of the test: none until a test adds a card. */
 const outputs = () => join(temp.path, 'drm');
 
 function asRoot(script: string, installed: string[] = [], args: string[] = []) {
@@ -502,7 +501,6 @@ describe('base firewall', () => {
     expect(stdout).toContain('tcp dport 80 accept');
     expect(stdout).toContain('tcp dport @nas_https accept');
     expect(stdout).toContain('tcp dport 22 accept');
-    // The port of the screen: only its browser, before every other loopback packet.
     expect(stdout).toMatch(/oif lo tcp dport 8081 (meta skuid != \d+ )?reject/);
     expect(stdout.indexOf('tcp dport 8081')).toBeLessThan(stdout.indexOf('oif lo accept'));
     expect(stdout).toContain('socket cgroupv2 level 2 @nas_apps_out tcp dport { 80, 443 } accept');
@@ -511,19 +509,16 @@ describe('base firewall', () => {
     expect(stdout).toContain(
       'socket cgroupv2 level 2 @nas_apps_smtp tcp dport { 25, 465, 587 } accept',
     );
-    // The shared folders: only from the local network, and only the ports the launcher puts in.
     expect(stdout).toContain('set nas_shares {');
     expect(stdout).toContain('ip saddr @local_v4 tcp dport @nas_shares accept');
     expect(stdout).toContain('ip6 saddr @local_v6 tcp dport @nas_shares accept');
     expect(stdout).not.toMatch(/saddr \S+ tcp dport 445/);
-    // The network disks: out to 445 only towards the servers of the local network put in the sets.
     expect(stdout).toContain('set nas_smb_servers {\n    type ipv4_addr\n  }');
     expect(stdout).toContain('set nas_smb_servers6 {\n    type ipv6_addr\n  }');
     expect(stdout).toContain('ip daddr @local_v4 ip daddr @nas_smb_servers tcp dport 445 accept');
     expect(stdout).toContain(
       'ip6 daddr @local_v6 ip6 daddr @nas_smb_servers6 tcp dport 445 accept',
     );
-    // The sync: in from the local network on the ports the launcher puts in, out only to it.
     expect(stdout).toContain('set nas_sync {');
     expect(stdout).toContain('set nas_apps_sync {');
     expect(stdout).toContain('ip saddr @local_v4 tcp dport 22000 tcp dport @nas_sync accept');

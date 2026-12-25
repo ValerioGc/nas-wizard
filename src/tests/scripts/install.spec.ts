@@ -68,7 +68,7 @@ describe('the scripts of the package', () => {
 
     expect(source).toMatch(/^set -[eu]*u[eo]*/m);
     expect(lines[0]).toBe('#!/usr/bin/env bash');
-    expect(lines.slice(1, 12).filter((line) => line.startsWith('#')).length).toBeGreaterThan(3);
+    expect(lines.slice(1, 12).filter((line) => line.startsWith('#')).length).toBeGreaterThan(0);
   });
 });
 

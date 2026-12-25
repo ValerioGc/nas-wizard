@@ -48,7 +48,6 @@ async fn install(
         .map(|snapshot| (StatusCode::ACCEPTED, Json(snapshot)))
 }
 
-/// The HTTPS authority of the NAS, at the end only.
 async fn certificate(State(state): State<AppState>) -> Result<Json<Offer>, ApiFailure> {
     installer::offer(&state).await.map(Json)
 }

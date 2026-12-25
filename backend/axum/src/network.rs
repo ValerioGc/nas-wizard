@@ -1,5 +1,5 @@
-//! The network of the machine while the wizard runs. Read with `ip`, sysfs and `nmcli`, as the launcher does; joining
-//! a network happens only with `WIZARD_MODE=real`.
+//! The network of the machine, read with `ip`, sysfs and `nmcli`. Joining a network needs
+//! `WIZARD_MODE=real`.
 
 use crate::http::error::ApiFailure;
 use serde::{Deserialize, Serialize};
@@ -95,8 +95,8 @@ async fn prepare_wifi() -> Result<(), String> {
     Ok(())
 }
 
-/// The fields of a line of `nmcli -t`, which separates with `:` and escapes it with `\` inside a
-/// value: an SSID may hold one.
+/// `nmcli -t` separates the fields with `:` and escapes it with `\` inside a value, such as an
+/// SSID.
 pub fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];
     let mut escaped = false;
@@ -136,8 +136,7 @@ async fn known_networks() -> Vec<String> {
         .collect()
 }
 
-/// The networks of a `nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list`, one per name,
-/// with the strongest reading, strongest first.
+/// One entry per name with its strongest reading, strongest first.
 pub fn parse_scan(listed: &str, known: &[String]) -> Vec<WifiNetwork> {
     let mut networks: Vec<WifiNetwork> = Vec::new();
     for row in listed.lines().map(fields) {
@@ -206,7 +205,7 @@ async fn scan(rescan: bool) -> Result<Vec<WifiNetwork>, WifiNote> {
     Ok(parse_scan(&listed, &known_networks().await))
 }
 
-/// The interface of the default route, the one that takes the machine to the network.
+/// The interface of the default route.
 async fn default_interface() -> Option<String> {
     let routes: Value = serde_json::from_str(&run("ip", &["-json", "route"]).await?).ok()?;
     routes.as_array()?.iter().find_map(|route| {
@@ -279,7 +278,6 @@ pub async fn state(real: bool, rescan: bool) -> Networks {
     }
 }
 
-/// What a request to join a network asks for
 pub fn checked(request: &WifiRequest) -> Result<(&str, Option<&str>), ApiFailure> {
     let ssid = request.ssid.trim();
     if ssid.is_empty() || ssid.len() > 32 {

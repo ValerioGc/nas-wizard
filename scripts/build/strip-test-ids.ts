@@ -3,10 +3,7 @@ import type { Plugin } from 'vite';
 
 const TEST_ID_ATTRIBUTE = 'data-testid';
 
-/**
- * Removes data-testid attributes from Vue templates during production builds.
- * Tests and Playwright keep the attributes while running in development.
- */
+/** Removes data-testid from the Vue templates of production builds, tests keep it. */
 export const stripTestIdsNodeTransform: NodeTransform = (node) => {
   if (node.type !== NodeTypes.ELEMENT) {
     return;
@@ -26,9 +23,6 @@ export const stripTestIdsNodeTransform: NodeTransform = (node) => {
   });
 };
 
-/**
- * Removes data-testid attributes from the static HTML served by Vite.
- */
 export function stripTestIds(): Plugin {
   return {
     name: 'strip-test-ids',

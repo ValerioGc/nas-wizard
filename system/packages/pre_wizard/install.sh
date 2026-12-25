@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-# Prepares Debian for the NAS. The entry script of the package runs it first,
-# as root, before it starts the wizard. Nothing here asks for anything, the token included, which
-# the user gives in the wizard.
+# Prepares Debian for the NAS, run first by the entry script. It asks for nothing.
 #
 #   sudo ./install.sh
 #   ./install.sh --dry-run        # prints what it would do, without doing it
-#
-# Today that is the configuration of the operating system (../os_configuration). The system
-# packages the NAS relies on, then the base firewall. What the machine needs before the wizard,
-# such as cleaning up or removing packages, goes here too, as a step of its own.
 
 set -euo pipefail
 

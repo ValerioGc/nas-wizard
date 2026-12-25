@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-#
-# Installs the check that keeps wpa_supplicant off on a machine without a wireless card: the
-# script, the unit that runs it at every boot and the udev rule that runs it when a card appears.
-# It runs the check once now. With --remove it takes them away and lets wpa_supplicant be.
+# Installs the check that keeps wpa_supplicant off without a wireless card, and runs it once.
+# --remove takes it away and leaves wpa_supplicant alone.
 #
 #   sudo scripts/wifi.sh [--dry-run | --remove]
 

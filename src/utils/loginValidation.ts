@@ -22,17 +22,11 @@ export function validateLogin(username: string, password: string) {
   };
 }
 
-/**
- * Whether the launcher can take the name as the hostname of the NAS: letters, digits and dashes, up
- * to 63, starting and ending with a letter or a digit.
- */
+/** Letters, digits and dashes, up to 63, as a hostname allows. */
 export function isNasName(value: string) {
   return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(value.trim());
 }
 
-/**
- * Validates the account creation fields: username, password, and password confirmation.
- */
 export function validateAccount(username: string, password: string, confirm: string) {
   const errors = validateLogin(username, password);
   const name = username.trim();

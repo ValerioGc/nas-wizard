@@ -38,9 +38,6 @@ function needsPassword(network: WizardNetwork) {
   return !network.known && network.security !== 'open';
 }
 
-/**
- * Sends one request of the step and keeps the network state it answers with.
- */
 async function send(path: string, body: object, timeout: number) {
   error.value = '';
   try {

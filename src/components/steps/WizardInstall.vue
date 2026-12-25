@@ -77,9 +77,8 @@ const visibleSteps = computed(() => {
 const handingOver = computed(() => state.value.phase === 'done' && !state.value.simulated);
 
 /**
- * Waits for the gateway to serve the NAS, then opens login on the same origin. Keeping the browser's
- * port preserves forwarding. Refresh login first to replace a cached permanent HTTPS redirect
- * from an older gateway; do not follow any redirect while checking it.
+ * Waits for the gateway, then opens the login on the same origin, which keeps a forwarded port. The
+ * login is fetched again first, to replace a cached HTTPS redirect of an older gateway.
  */
 async function nasReady() {
   try {
@@ -102,9 +101,6 @@ async function nasReady() {
   }
 }
 
-/**
- * Reads where the installation is; once it is done, waits for the NAS instead.
- */
 async function refresh() {
   if (handingOver.value) {
     await nasReady();

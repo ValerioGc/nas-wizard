@@ -1,5 +1,5 @@
-//! `nas-wizard` serves the wizard. Its other commands (`self-update`, `fetch`, `complete`, `disks`,
-//! `screen`) serve the scripts around it, as the table in DEVELOPMENT.md lists.
+//! Serves the wizard. The other commands serve the scripts around it and are listed in
+//! DEVELOPMENT.md.
 
 use nas_wizard_axum::{
     config::Config,
@@ -32,7 +32,7 @@ async fn stopped() {
     }
 }
 
-/// Where the wizard listens, `WIZARD_ADDRESS` and `WIZARD_PORT`, the loopback and 3006 without them.
+/// The loopback and 3006 without `WIZARD_ADDRESS` and `WIZARD_PORT`.
 fn listen_on(address: Option<String>, port: Option<String>) -> (IpAddr, u16) {
     (
         address
@@ -42,13 +42,12 @@ fn listen_on(address: Option<String>, port: Option<String>) -> (IpAddr, u16) {
     )
 }
 
-/// The port of the monitor connected to the NAS, on the loopback (`WIZARD_SCREEN_PORT`)
 fn screen_port(port: Option<String>) -> Option<u16> {
     port.and_then(|value| value.parse().ok())
 }
 
-/// Serves until `stopped` completes, or until the installation is done and the gateway can take
-/// the port, and the one of the screen with it.
+/// Serves until `stopped` completes, or until the installation ends and the gateway needs the
+/// ports.
 async fn serve<Stop, Stopped>(
     state: AppState,
     (address, port): (IpAddr, u16),

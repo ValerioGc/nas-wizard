@@ -59,7 +59,6 @@ function healthy() {
   return Number(readFileSync(written, 'utf8'));
 }
 
-/** A free port, where nothing answers. */
 function silent() {
   return Number(execFileSync(process.execPath, ['-e', FREE_PORT], { encoding: 'utf8' }));
 }

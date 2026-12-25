@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-#
-# The last step of the installation, run as root by post_wizard/install.sh. The manuals go to the
-# home of the user the wizard created, and the unpacked package is emptied but for uninstall.sh,
-# together with its archive and any newer wizard the entry script downloaded. Nothing here fails
-# the installation, and a folder that is not an unpacked package is never emptied.
+# Last step of the installation. The manuals go to the home of the user the wizard created, and the
+# unpacked package is emptied but for uninstall.sh. A folder that is not an unpacked package is
+# never emptied, and nothing here fails the installation.
 #
 #   sudo ./clean-package.sh --user <name> --package <folder> --installed <folder> --work <directory>
 

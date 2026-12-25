@@ -1,34 +1,24 @@
-//! What the wizard reads from its environment, once, at the start. On the NAS it runs with
-//! `WIZARD_MODE=real` and port 80, in development every switch is off. The token is never here,
-//! it travels from the page to the script on its input.
+//! What the wizard reads from its environment at the start. `WIZARD_MODE=real` turns on the changes
+//! to the machine. The token never comes from here.
 
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone)]
 pub struct Config {
-    /// Whether the wizard installs and changes the network for real (`WIZARD_MODE=real`)
     pub real: bool,
     /// The API of GitHub, or a forge that answers like it in the tests (`NAS_GITHUB_API`)
     pub github_api: String,
     pub gateway_repository: String,
     pub ui_repository: String,
     pub wizard_repository: String,
-    /// Where the releases are downloaded and unpacked
     pub state_dir: PathBuf,
-    /// The built interface of the wizard, served on every path that is not the API
     pub ui_dir: Option<PathBuf>,
-    /// Where the launcher answers once installed, on the loopback
     pub launcher: String,
-    /// Where the gateway answers once started
     pub gateway: String,
-    /// The script that turns the machine into the NAS once the choices are made
     pub post_script: PathBuf,
-    /// This program, which the script calls back to download the releases and to end the
-    /// configuration on the launcher
+    /// Called back by the script to download the releases and to end the configuration.
     pub binary: PathBuf,
-    /// The step of the data disks is shown, unless `WIZARD_DISKS_MODE=off`
     pub disks: bool,
-    /// The launcher once installed, whose root code prepares the disks
     pub launcher_binary: PathBuf,
 }
 
@@ -45,9 +35,7 @@ pub fn token_from(path: Option<PathBuf>) -> Option<String> {
     (!token.is_empty()).then(|| token.to_owned())
 }
 
-/// The script after the wizard: beside the binary in the release package
-/// (`wizard/bin/nas-wizard` and `packages/post_wizard/install.sh`), in the repository in a
-/// development build.
+/// Beside the binary in the release package, in the repository in a development build.
 fn post_script(binary: &Path) -> PathBuf {
     if cfg!(debug_assertions) {
         return PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -56,7 +44,6 @@ fn post_script(binary: &Path) -> PathBuf {
     packaged_script(binary)
 }
 
-/// The script after the wizard in the release package, three folders above the binary.
 fn packaged_script(binary: &Path) -> PathBuf {
     binary
         .ancestors()

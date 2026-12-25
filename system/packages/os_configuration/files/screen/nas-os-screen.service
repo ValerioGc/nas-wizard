@@ -1,7 +1,5 @@
-# The screen of the NAS. Watches the video outputs, the keyboards and the mice, and starts the
-# browser on a monitor connected to the NAS (nas-os-screen-browser.service) only while one is and
-# tty1 is the console in front, until the minutes untouched of the power settings put it in standby.
-# Installed by scripts/screen.sh.
+# Starts the browser on a monitor connected to the NAS only while one is and tty1 is in front, and
+# puts it in standby after the minutes set in the power settings.
 
 [Unit]
 Description=nas-os screen, the interface on a monitor connected to the NAS

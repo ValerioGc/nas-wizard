@@ -39,10 +39,6 @@ watch(token, () => {
   answers.value = [];
 });
 
-/**
- * Asks the wizard whether the token reads the releases it has to download, or whether they can be
- * read without one when the field is empty.
- */
 async function check() {
   checking.value = true;
   failure.value = '';

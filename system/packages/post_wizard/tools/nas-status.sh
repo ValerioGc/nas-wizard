@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
-#
-# Tells how the NAS is doing, from a console or over SSH. It only reads, it starts, stops and
-# changes nothing. The installation copies it into ~/nas-tools of the person who ran the entry
-# script with sudo, so it stays there even when an update breaks the files of the NAS.
+# Shows the state of the NAS from a console or over SSH, without changing anything.
 #
 #   ~/nas-tools/nas-status.sh                # services, answers, network, firewall, update
 #   ~/nas-tools/nas-status.sh --logs [lines] # also the last lines of the log of each service
 #   ~/nas-tools/nas-status.sh --full         # also the checks installed with the launcher and gateway
 #   ~/nas-tools/nas-status.sh --save         # also writes all of it into ~/nas-report-<time>.txt
 #
-# With sudo it sees everything. Without it the firewall, the way out to the internet, the HTTPS
-# port and part of the logs are skipped, and it says so.
+# Without sudo the firewall, the internet, the HTTPS port and part of the logs are skipped.
 
 set -uo pipefail
 

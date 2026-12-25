@@ -1,7 +1,6 @@
-//! IPv4 LAN discovery for NAS Finder, answered while the wizard runs. The wizard puts its port in
-//! the set `nas_discovery` of the base firewall and empties it when it stops, so after the handover
-//! the port stays closed until the option of the security center opens it again.
-//! This protocol exposes no account, session, token or machine-id, and grants no access.
+//! IPv4 LAN discovery for NAS Finder, answered while the wizard runs. Its port is open in the base
+//! firewall only until the wizard stops. It exposes no account, session, token or machine-id, and
+//! grants no access.
 use sha2::{Digest, Sha256};
 use std::{
     fmt::Write,
@@ -152,7 +151,6 @@ pub fn firewall_arguments(open: bool) -> Vec<String> {
     command.split_whitespace().map(str::to_owned).collect()
 }
 
-/// Opens the port in the base firewall while the wizard answers, and closes it when it stops.
 pub async fn firewall(open: bool) {
     change_firewall("nft", open).await;
 }

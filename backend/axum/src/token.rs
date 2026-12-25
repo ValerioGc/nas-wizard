@@ -1,5 +1,5 @@
-//! Whether a token reads the releases the wizard has to download, repository by repository, so
-//! the page can tell a mistyped token from one without permissions before anything is installed.
+//! Checks a token against every repository the wizard downloads from, so a mistyped one is told
+//! apart from one without permissions before anything is installed.
 
 use crate::{
     account,
@@ -13,7 +13,6 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "lowercase")]
 pub enum Access {
     Ok,
-    /// 401: the token is wrong or expired
     Refused,
     /// 403: the token has no permission there
     Forbidden,

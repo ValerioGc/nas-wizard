@@ -1,25 +1,19 @@
 #!/usr/bin/env bash
+# Installs the missing Debian packages the launcher needs, without what they recommend.
 #
-# Installs the Debian packages the launcher relies on, only the ones that are missing, without what
-# they recommend:
+#   polkitd          grants the launcher its few actions
+#   nftables         filters the addresses in front of the NAS
+#   network-manager  lists and joins the wireless networks
+#   wpasupplicant    joins a wireless network for NetworkManager
+#   wireless-regdb   the radio rules of the country
+#   parted/e2fsprogs initialize the empty data disks
+#   smartmontools    reads the health of the disks
+#   cryptsetup       encrypts the data disks with LUKS2
+#   avahi-daemon     announces the NAS as <name>.local (mDNS)
 #
-#   polkitd          grants the launcher its few actions: reboot, network, starting its own units
-#   nftables         turns the list of allowed addresses into a filter in front of the whole NAS
-#   network-manager  lists the wireless networks and joins one from the interface
-#   wpasupplicant    joins a wireless network for NetworkManager (off without a wireless card)
-#   wireless-regdb   the radio rules of the country, for the wireless cards
-#   parted/e2fsprogs initialize empty data disks explicitly selected in nas-disk-manager
-#   smartmontools    reads the health of the disks for nas-disk-manager
-#   cryptsetup       encrypts the data disks with LUKS2 (already there on the encrypted system)
-#   avahi-daemon     announces the NAS on the local network as <name>.local (mDNS)
-#
-# NetworkManager leaves alone the interfaces already declared in /etc/network/interfaces, so a
-# machine reached over SSH keeps its connection while it is installed.
-#
-# Packages and caches present before the NAS are never removed.
-#
-# What it installs is written down in /var/lib/nas-os-configuration/packages, so that
-# scripts/uninstall.sh removes those and leaves alone the ones that were already there.
+# NetworkManager leaves the interfaces of /etc/network/interfaces alone, so an SSH connection stays
+# up. The packages installed here are written in /var/lib/nas-os-configuration/packages, and only
+# those are removed later by scripts/uninstall.sh.
 #
 #   sudo scripts/system-packages.sh [--dry-run]
 

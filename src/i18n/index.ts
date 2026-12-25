@@ -9,9 +9,7 @@ const catalogs: Record<Locale, TranslationCatalog> = { it, en };
 const current = ref<Locale>('it');
 export const locale = readonly(current);
 
-/**
- * Switches language, ignoring anything that is not one of the languages that exist.
- */
+/** Ignores a language that does not exist. */
 export function setLocale(value: Locale) {
   if (!Object.hasOwn(catalogs, value)) {
     return;

@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-#
-# Checks that the machine keeps the data of the NAS for itself when a disk is taken away: the root
-# filesystem on LUKS, /etc and /var/lib on an encrypted disk too (the keys of the data disks will
-# live there, and a folder on another unencrypted partition would leave them readable), every swap
-# encrypted, and a TPM 2.0 on the board or in the CPU. It changes nothing.
+# Checks that a disk taken away keeps the data of the NAS closed, with the system and every swap on
+# LUKS and a TPM 2.0. The keys of the data disks are under /var/lib. It changes nothing.
 #
 #   check-security.sh                          # exits 1 when something is missing
 #   check-security.sh --warn-only              # says what is missing and exits 3, 0 when nothing is
 #   check-security.sh --warn-only --state FILE # also writes system= and tpm= in FILE
 #
-# The entry script runs it with --warn-only before it changes anything on the machine: a system
-# that is not encrypted is a choice of the person, explained in the installation manual, and the
-# NAS installs anyway. The state file tells the launcher, which warns once and has the app Dischi
-# say what an automatic key is worth on that machine.
+# The entry script uses --warn-only, since the NAS installs on a system without encryption too. The
+# state file is for the launcher.
 
 set -euo pipefail
 
@@ -41,7 +36,7 @@ on_luks() {
   lsblk --inverse --noheadings --raw --output FSTYPE -- "$1" 2>/dev/null | grep -x crypto_LUKS >/dev/null
 }
 
-# Whether the filesystem that holds a path is on LUKS. A btrfs source names its subvolume in brackets after the device.
+# A btrfs source names its subvolume in brackets after the device.
 encrypted() {
   local source
   source=$(findmnt --noheadings --output SOURCE --target "$1" 2>/dev/null) || return 1

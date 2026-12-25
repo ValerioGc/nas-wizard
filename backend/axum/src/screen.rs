@@ -1,6 +1,6 @@
-//! The interface on a monitor connected to the NAS, only while one is. `nas-wizard screen` watches
-//! outputs and input, starts and stops the browser on tty1 and leaves the screen to the text
-//! console on Ctrl+Alt+F2. DEVELOPMENT.md describes the cycle.
+//! The interface on a monitor connected to the NAS. `nas-wizard screen` starts and stops the
+//! browser on tty1 and leaves the screen to the text console on Ctrl+Alt+F2. DEVELOPMENT.md
+//! describes the cycle.
 
 use std::{
     collections::HashSet,
@@ -58,8 +58,7 @@ pub enum Step {
     Wake,
 }
 
-/// What follows `state`, with a monitor `connected` or not, and nothing touched for `idle`, when
-/// the screen goes dark after `limit`.
+/// What follows `state`, after nothing was touched for `idle`. The screen goes dark after `limit`.
 pub fn next(
     state: State,
     connected: bool,
@@ -78,8 +77,7 @@ pub fn next(
     }
 }
 
-/// Whether a monitor is connected to any output, `card0-HDMI-A-1/status`, `card0-DP-2/status` and
-/// the like say `connected`. The outputs of no monitor (writeback) are left out.
+/// Reads the status of every output, without those of no monitor (writeback).
 pub fn connected(outputs: &Path) -> bool {
     let Ok(entries) = fs::read_dir(outputs) else {
         return false;
@@ -94,14 +92,12 @@ pub fn connected(outputs: &Path) -> bool {
     })
 }
 
-/// Whether the console of the browser is the one in front. A machine without consoles has it in
-/// front always.
+/// Always true on a machine without consoles.
 pub fn in_front(console: &Path) -> bool {
     fs::read_to_string(console).map_or(true, |active| active.trim() == CONSOLE)
 }
 
-/// The minutes untouched after which the screen goes dark, from 1 to 240, ten when the launcher
-/// wrote none or something else.
+/// Minutes from 1 to 240, ten when the file is missing or not valid.
 pub fn limit(minutes: &Path) -> Duration {
     let minutes = fs::read_to_string(minutes)
         .ok()
@@ -111,8 +107,7 @@ pub fn limit(minutes: &Path) -> Duration {
     Duration::from_secs(minutes * 60)
 }
 
-/// Turns the framebuffers off (powered down, the monitor goes into standby) or on again. A machine
-/// without them stays as it is.
+/// Powers the framebuffers down, so the monitor goes into standby, or on again.
 pub fn blank(framebuffers: &Path, dark: bool) {
     let Ok(entries) = fs::read_dir(framebuffers) else {
         return;
@@ -146,8 +141,8 @@ impl Activity {
     }
 }
 
-/// Reads every input device not read yet, each on a thread of its own that counts any event as a
-/// touch and ends with its device. Keyboards and mice plugged later are found at the next call.
+/// Reads each input device on a thread that ends with the device. Those plugged later are found at
+/// the next call.
 pub fn watch_inputs(inputs: &Path, activity: &Activity, reading: &Arc<Mutex<HashSet<PathBuf>>>) {
     let Ok(entries) = fs::read_dir(inputs) else {
         return;
@@ -254,8 +249,7 @@ pub fn carry_out(framebuffers: &Path, step: Step) {
     }
 }
 
-/// `nas-wizard screen`. It starts with the screen lit, in case it stopped
-/// in standby.
+/// Starts with the screen lit, in case it stopped in standby.
 pub fn run(paths: Paths) {
     let framebuffers = paths.framebuffers.clone();
     blank(&framebuffers, false);

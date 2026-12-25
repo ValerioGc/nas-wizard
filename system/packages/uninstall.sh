@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-#
-# Takes the machine back to where it was before nas-os, undoing what the wizard did in reverse
-# order. The launcher and the gateway go with their data, through the removal scripts their
-# installations left, then the screen, the base firewall once nothing of the NAS listens any more,
-# the Debian packages the OS configuration added and last the installed wizard. Left alone in the
-# emptied package, it takes the configuration of the system from the installed wizard.
+# Removes nas-os and its data and takes the machine back to where it was before, in reverse order.
+# The base firewall goes once nothing of the NAS listens any more.
 #
 #   sudo ./uninstall.sh          # asks to type 'delete' first
 #   sudo ./uninstall.sh --yes    # without asking
@@ -80,8 +76,8 @@ busy=$(systemctl list-units --plain --no-legend --state=active,activating,deacti
 [[ ! -e /var/lib/nas-os/update-verify/pending ]] ||
   fail 'an update waits for its check after the restart, restart the NAS first, nothing was removed'
 
-# From here on the removal runs as a unit of its own, so it goes to its end also when the terminal
-# or the SSH session goes away. This terminal only follows its log.
+# From here on the removal runs as a unit of its own, so it ends even if the terminal or the SSH
+# session goes away. This terminal only follows its log.
 readonly JOB=nas-os-uninstall.service
 if [[ ${NAS_UNINSTALL_DETACHED:-} != 1 ]]; then
   self=$(readlink -f -- "${BASH_SOURCE[0]}")
@@ -123,8 +119,8 @@ say "Token"
 rm -f /etc/credstore.encrypted/nas-os.launcher-token
 rmdir /etc/credstore.encrypted 2>/dev/null || true
 
-# Before the launcher, whose removal deletes the user the engine hands its socket to. The keys stay,
-# so a later installation opens the files encrypted with them again.
+# Before the launcher, whose removal deletes the user of the engine's socket. The keys stay, so a
+# later installation opens the encrypted files again.
 say "Encryption engine"
 if [[ -x $CIPHER_TOOLS/uninstall.sh ]]; then
   "$CIPHER_TOOLS/uninstall.sh"

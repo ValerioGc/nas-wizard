@@ -1,18 +1,12 @@
 #!/usr/bin/env bash
-#
-# Prepares the screen of the NAS. The interface on a monitor connected to it, through cog with no
-# display server, is available only while a monitor is connected and in use. It stays off until it is turned on
-# with `systemctl enable --now nas-os-screen.service`. A machine with no video output gets nothing.
-# With --remove it takes the screen away; cog goes with the other packages.
+# Prepares the interface on a monitor connected to the NAS, through cog and without a display
+# server. It stays off until `systemctl enable --now nas-os-screen.service`, and a machine without a
+# video output gets nothing. --remove takes it away, except cog, which goes with the other packages.
 #
 #   sudo scripts/screen.sh [--dry-run | --remove]
 #
-# It installs cog without what it recommends, but with the OpenGL ES library WebKit draws with,
-# records them beside the other packages of the configuration so scripts/uninstall.sh removes them,
-# creates the user nas-screen the browser runs as (the video, input and render groups, no password,
-# no shell), the PAM service of its session and the two units: nas-os-screen.service, left
-# disabled, and nas-os-screen-browser.service, which it starts and stops. 
-# The base firewall, loaded after this, opens the port of the screen to nas-screen only.
+# The browser runs as nas-screen, a user without password or shell, the only one the base firewall
+# lets reach the port of the screen.
 
 set -euo pipefail
 

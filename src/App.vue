@@ -3,8 +3,7 @@
 import { onMounted } from 'vue';
 import WizardView from '@/views/WizardView.vue';
 
-// Replace an old cached gateway redirect on `/` before this installation hands the port over.
-// A reload bypasses the stored redirect and refreshes this URL in the browser's HTTP cache.
+// A reload replaces a permanent redirect of an old gateway kept by the cache of the browser.
 onMounted(async () => {
   try {
     await fetch('/', {

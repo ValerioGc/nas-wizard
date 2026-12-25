@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-#
-# Loads the base firewall in a dedicated nftables table.
-# The output is also available with --print or --print-reload.
-# It is installed by scripts/firewall.sh.
+# Loads the base firewall in its own nftables table. --print and --print-reload only show it.
 
 set -euo pipefail
 
@@ -50,8 +47,7 @@ input_rules=(
   # The folders shared on the local network (SMB)
   'ip saddr @local_v4 tcp dport @nas_shares accept'
   'ip6 saddr @local_v6 tcp dport @nas_shares accept'
-  # The sync with the computers of the local network 
-  # Syncthing: TCP and UDP 22000, discovery on UDP 21027
+  # Syncthing, TCP and UDP 22000, discovery on UDP 21027
   'ip saddr @local_v4 tcp dport 22000 tcp dport @nas_sync accept'
   'ip saddr @local_v4 udp dport @nas_sync accept'
   'ip6 saddr @local_v6 tcp dport 22000 tcp dport @nas_sync accept'

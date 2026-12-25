@@ -39,7 +39,6 @@ import wifiIcon from '@/assets/icons/network/wifi.svg';
 
 type Step = 'welcome' | 'account' | 'appearance' | 'network' | 'disks' | 'token' | 'summary';
 
-// Steps and their corresponding titles and descriptions for the wizard.
 // The data disks are a step only where the wizard prepares them.
 const STEPS: Step[] = ['welcome', 'account', 'appearance', 'network', 'token', 'summary'];
 const DISK_STEPS: Step[] = [
@@ -71,7 +70,6 @@ const token = ref('');
 const busy = ref(false);
 const error = ref('');
 
-// wizard state
 const wizard = ref<WizardState | null>(null);
 const connected = ref(false);
 const connection = ref<WizardNetworks['connection'] | null>(null);
@@ -82,7 +80,6 @@ const plans = ref<Record<string, DiskPlan>>({});
 const steps = computed(() => (disks.value.enabled ? DISK_STEPS : STEPS));
 const step = computed(() => steps.value[position.value] ?? 'welcome');
 
-// Empty disks to initialize
 const chosen = computed<DiskChoice[]>(() =>
   disks.value.disks
     .filter((disk) => disk.empty && (plans.value[disk.device] ?? 'keep') !== 'keep')
@@ -174,10 +171,7 @@ async function load() {
   }
 }
 
-/**
- * Hands the choices to the wizard, which checks them and starts installing. A name the system
- * refuses brings back the account step.
- */
+/** A name the system refuses brings back the account step. */
 async function finish() {
   busy.value = true;
   error.value = '';

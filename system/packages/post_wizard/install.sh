@@ -1,29 +1,18 @@
 #!/usr/bin/env bash
-#
-# After the wizard. The wizard runs it as root once
-# the user has made the choices, with the token, the account name and the password on three lines
-# of its input, never on its command line, and shows the steps it announces on its output.
+# Installs the NAS once the choices are made in the wizard. Token, account name and password come on
+# three lines of the input, never on the command line.
 #
 #   printf '%s\n%s\n%s\n' "$token" "$account" "$password" | sudo ./install.sh \
 #     --user <user of the terminal> --language <it|en> --theme <system|light|dark> \
 #     --name <name of the NAS> --wizard <nas-wizard> --work <directory> [--disks <file>]
 #     [--from <step>] [--simulate]
 #
-# It downloads the latest gateway and launcher with the token and checks them against
-# their published checksums (`nas-wizard fetch`), installs the gateway without starting it (port
-# 80 is still the wizard's), installs the launcher, stores the token, creates the user of the
-# terminal and reconciles its data volumes (ui_configuration), prepares the empty data disks chosen
-# in the page with the root code of the launcher (`nas-wizard disks`), creates the account in the
-# gateway, has the gateway make the HTTPS authority of the NAS (left in the work directory for
-# the wizard to offer), hands the name of the NAS, language and theme to the launcher (`nas-wizard complete`), which ends the
-# first configuration and makes the name the hostname. Last, clean-package.sh puts the manuals in
-# the home of the user of the terminal and empties the package the NAS was installed from, but for
-# its uninstall.sh. Once the HTTPS authority is offered the wizard hands the ports over to the
-# gateway.
+# The gateway is installed first but not started, because port 80 still belongs to the wizard.
+# `nas-wizard` is called back for the downloads, the disks and the end of the configuration.
 #
-# A step starts with `@@step <id>`, may add `@@detail <text>` and ends with `@@done <id>`. A
-# failure ends the script with the status of the step that failed. --from skips the steps before
-# that one, for a retry; --simulate downloads for real and installs nothing.
+# A step starts with `@@step <id>`, may add `@@detail <text>` and ends with `@@done <id>`. A failure
+# ends the script with the status of its step, and --from retries from there. --simulate downloads
+# for real and installs nothing.
 
 set -euo pipefail
 

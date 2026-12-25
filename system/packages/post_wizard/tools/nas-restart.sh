@@ -1,16 +1,14 @@
 #!/usr/bin/env bash
-#
-# Restarts the services of the NAS when the interface stops answering, then checks that they
-# answer again. It touches only units of the NAS, never SSH, the consoles, the network or a unit
-# of Debian, so the console and the SSH session it runs from keep working.
+# Restarts the services of the NAS when the interface stops answering, then checks them. SSH,
+# consoles, network and the units of Debian are never touched.
 #
 #   sudo ~/nas-tools/nas-restart.sh              # the launcher and the gateway
 #   sudo ~/nas-tools/nas-restart.sh --apps       # also the applications that are running
 #   sudo ~/nas-tools/nas-restart.sh --firewall   # also loads the base firewall again, atomically
-#   sudo ~/nas-tools/nas-restart.sh --force      # even while an update or its check is running
+#   sudo ~/nas-tools/nas-restart.sh --force      # even during an update or while the wizard runs
 #
-# While an update runs, a restart would make its check fail and put the previous version back. While
-# the wizard runs, the gateway would take its port. In both cases it refuses unless --force is given.
+# Without --force it refuses during an update, whose check would fail, and while the wizard holds
+# the port of the gateway.
 
 set -uo pipefail
 

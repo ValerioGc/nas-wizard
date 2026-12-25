@@ -1,7 +1,5 @@
-//! The account of the NAS and the user of the terminal named after it.
-//!
-//! The wizard checks both before installing anything, so a name that would be refused halfway is
-//! refused at once.
+//! The account of the NAS and the user of the terminal named after it, both checked before anything
+//! is installed.
 
 use crate::http::error::ApiFailure;
 use std::time::Duration;

@@ -1,17 +1,11 @@
 #!/usr/bin/env bash
-#
-# The entry of the NAS, run once as root from the unpacked package on a fresh Debian 13. It checks
-# the machine, configures the system, installs the wizard as the unit nas-wizard on port 80 and
-# follows it until the gateway takes over. Everything else happens in the browser, and README.md
-# lists the steps.
+# The entry of the NAS, run once as root from the unpacked package on a fresh Debian 13. It
+# configures the system and starts the wizard on port 80, and the rest happens in the browser.
+# README.md lists the steps.
 #
 #   sudo ./install.sh
 #   ./install.sh --dry-run        # prints what it would do, without doing it
-#   sudo ./install.sh --update    # the update of a configured NAS, run by the launcher
-#
-# With --update the launcher runs it from a newer package, when it updates the NAS or before a
-# factory reset, to apply the configuration of the system again and put the new wizard in place.
-# The console tools go to ~/nas-tools of whoever ran it with sudo, never with --update.
+#   sudo ./install.sh --update    # applies a newer package to a configured NAS, run by the launcher
 
 set -euo pipefail
 
@@ -160,8 +154,8 @@ if $update; then
   exit 0
 fi
 
-# The console tools go to the person who ran this script with sudo, who logs in over SSH or at the
-# console. They never decide the outcome of the installation.
+# For the person who logs in over SSH or at the console. They never decide the outcome of the
+# installation.
 say "Console tools"
 bash "$INSTALLED/packages/post_wizard/tools.sh" --install "${SUDO_USER:-root}" ||
   echo '   warning: the console tools could not be copied'

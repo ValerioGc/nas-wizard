@@ -1,6 +1,6 @@
-//! The installation once the choices are made. `packages/post_wizard/install.sh` does the work as
-//! root, with the token and the account on its input, and calls back `nas-wizard fetch` and
-//! `nas-wizard complete`. Without `WIZARD_MODE=real` it runs with `--simulate`.
+//! The installation, run as root by `packages/post_wizard/install.sh`, which gets the token and the
+//! account on its input and calls back `nas-wizard fetch` and `nas-wizard complete`. Without
+//! `WIZARD_MODE=real` it only simulates.
 
 use crate::{
     account,
@@ -49,7 +49,6 @@ pub fn wanted<'a>(config: &'a Config, which: &str) -> Option<Wanted<'a>> {
     }
 }
 
-/// Checks the choices and starts the installation.
 pub async fn start(state: &AppState, input: Configuration) -> Result<Snapshot, ApiFailure> {
     let token = match input.token.as_deref().map(str::trim) {
         Some(token) if !token.is_empty() => {
@@ -92,7 +91,6 @@ pub async fn start(state: &AppState, input: Configuration) -> Result<Snapshot, A
     Ok(state.snapshot(&wizard))
 }
 
-/// Starts again from the step that failed.
 pub async fn retry(state: &AppState) -> Result<Snapshot, ApiFailure> {
     let mut wizard = state.wizard.lock().await;
     if wizard.phase != Phase::Failed {
@@ -113,8 +111,7 @@ pub async fn retry(state: &AppState) -> Result<Snapshot, ApiFailure> {
     Ok(state.snapshot(&wizard))
 }
 
-/// A line of the output of the script: a step that starts, a detail of the running one, a step
-/// that ends, or anything else, which is output.
+/// A line of the script, a step that starts, its detail, its end, or plain output.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Signal<'a> {
     Step(&'a str),
@@ -136,7 +133,6 @@ pub fn signal(line: &str) -> Signal<'_> {
     }
 }
 
-/// The last lines of an output, which say why a script stopped.
 pub fn tail(output: &VecDeque<String>) -> String {
     output
         .iter()
@@ -197,7 +193,6 @@ pub async fn run(state: AppState) {
     wizard.phase = Phase::Ready;
 }
 
-/// What the certificate step left, read and removed: the authority for HTTPS.
 async fn offer_of(config: &Config) -> Offer {
     let authority = config.state_dir.join(CA_FILE);
     let ca_pem = tokio::fs::read_to_string(&authority)
@@ -208,7 +203,6 @@ async fn offer_of(config: &Config) -> Offer {
     Offer { ca_pem }
 }
 
-/// What the page offers to download, while it waits for the person to take it.
 pub async fn offer(state: &AppState) -> Result<Offer, ApiFailure> {
     let wizard = state.wizard.lock().await;
     match (&wizard.offer, wizard.phase) {
@@ -217,7 +211,6 @@ pub async fn offer(state: &AppState) -> Result<Offer, ApiFailure> {
     }
 }
 
-/// The person took the certificates
 pub async fn finish(state: &AppState) -> Result<Snapshot, ApiFailure> {
     let mut wizard = state.wizard.lock().await;
     if wizard.phase != Phase::Ready {
@@ -272,12 +265,10 @@ fn arguments(config: &Config, from: &str, request: &Request) -> Vec<String> {
     arguments
 }
 
-/// Where the choices of the disks wait for the script
 pub fn disks_file(config: &Config) -> PathBuf {
     config.state_dir.join("disks.json")
 }
 
-/// Follows one stream of the script, step by step, keeping its last lines.
 async fn follow(
     stream: impl AsyncRead + Unpin,
     state: AppState,
@@ -302,7 +293,6 @@ async fn started(state: &AppState, output: &Mutex<VecDeque<String>>, id: &str) {
     state.wizard.lock().await.mark(id, StepState::Running, "");
 }
 
-/// A detail of the running step.
 async fn detailed(state: &AppState, detail: &str) {
     let mut wizard = state.wizard.lock().await;
     if let Some(step) = wizard
@@ -314,7 +304,6 @@ async fn detailed(state: &AppState, detail: &str) {
     }
 }
 
-/// A step ends, keeping its detail.
 async fn done(state: &AppState, id: &str) {
     println!("step {id}: done");
     let mut wizard = state.wizard.lock().await;
@@ -325,7 +314,7 @@ async fn done(state: &AppState, id: &str) {
         .map(|step| step.detail.clone())
         .unwrap_or_default();
     wizard.mark(id, StepState::Done, detail);
-    // The account is there: its password has nothing left to do.
+    // The password is not needed any more.
     if id != "account" {
         return;
     }
@@ -334,7 +323,6 @@ async fn done(state: &AppState, id: &str) {
     }
 }
 
-/// A line of output, kept among the last `SHOWN_LINES`.
 fn keep(output: &Mutex<VecDeque<String>>, text: &str) {
     println!("{text}");
     let Ok(mut kept) = output.lock() else {
@@ -346,7 +334,7 @@ fn keep(output: &Mutex<VecDeque<String>>, text: &str) {
     }
 }
 
-/// Runs the script from `from`, with the token, the account name and the password on its input.
+/// Token, account name and password go on the input of the script, never in its arguments.
 async fn post_wizard(state: &AppState, from: &str, request: &Request) -> Result<(), String> {
     let config = &state.config;
     if !request.disks.is_empty() {
@@ -413,18 +401,16 @@ async fn post_wizard(state: &AppState, from: &str, request: &Request) -> Result<
     }
 }
 
-/// `nas-wizard fetch`: the latest release of the gateway or of the launcher, checked and unpacked
-/// into `into`, with the token the script names in `WIZARD_TOKEN_PATH`. Answers with its version.
+/// `nas-wizard fetch`, which unpacks the latest release of the gateway or of the launcher into
+/// `into` and answers with its version. The token is in the file `WIZARD_TOKEN_PATH` names.
 pub async fn fetch(config: &Config, which: &str, into: &Path) -> Result<String, String> {
     let wanted = wanted(config, which).ok_or_else(|| format!("nothing to fetch called {which}"))?;
     let token = crate::config::token_from(std::env::var_os("WIZARD_TOKEN_PATH").map(PathBuf::from));
     forge::fetch(config, &wanted, token.as_deref(), into).await
 }
 
-/// `nas-wizard complete`: the name of the NAS, language and theme to the launcher, on the loopback,
-/// which ends the
-/// first configuration. The launcher has just restarted to read the token: it is waited for.
-/// Answers with a detail for the step, empty when there is nothing to add.
+/// `nas-wizard complete`, which gives name, language and theme to the launcher and ends the first
+/// configuration. It waits for the launcher, just restarted to read the token.
 pub async fn complete(
     config: &Config,
     language: Language,
@@ -465,7 +451,6 @@ pub async fn complete(
     }
 }
 
-/// Why the launcher refused the setup, the message of its JSON error when it sent one.
 pub fn refusal(status: u16, body: &str) -> String {
     let message = serde_json::from_str::<serde_json::Value>(body)
         .ok()
@@ -496,8 +481,8 @@ async fn command(program: &str, args: &[&str]) -> Result<(i32, String), String> 
     ))
 }
 
-/// Port 80 to the gateway: started, and asked whether it answers. A gateway that does not is
-/// stopped again, so the wizard can take the port back and say so.
+/// A gateway that does not answer is stopped again, so the wizard can take the port back and say
+/// so.
 pub async fn hand_over(config: &Config) -> Result<(), String> {
     match command("systemctl", &["start", "nas-os-gateway"]).await? {
         (0, _) => {}
@@ -529,7 +514,6 @@ pub async fn hand_over(config: &Config) -> Result<(), String> {
     Err("The gateway does not answer.".to_owned())
 }
 
-/// What the wizard downloaded, gone once the NAS runs without it.
 pub async fn clean(config: &Config) {
     let _ = tokio::fs::remove_dir_all(config.state_dir.join("gateway")).await;
     let _ = tokio::fs::remove_dir_all(config.state_dir.join("ui")).await;

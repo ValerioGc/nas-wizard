@@ -1,5 +1,4 @@
-# wpa_supplicant only on a machine with a wireless card, looked at again at every boot.
-# Installed by scripts/wifi.sh.
+# Keeps wpa_supplicant off on a machine without a wireless card, checked at every boot.
 
 [Unit]
 Description=nas-os: wpa_supplicant only with a wireless card

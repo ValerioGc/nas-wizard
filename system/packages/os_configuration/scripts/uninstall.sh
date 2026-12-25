@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-#
-# Saves the state of the machine from before the NAS and puts back only what the NAS changes. The
-# first copy stays protected in /var/lib/nas-os-configuration/original and is never replaced, and
-# every restoring option refuses to run without it.
+# Saves the state of the machine from before the NAS and puts back only what the NAS changed. The
+# first copy, in /var/lib/nas-os-configuration/original, is never replaced, and nothing is restored
+# without it.
 #
 #   sudo scripts/uninstall.sh --snapshot      # before any change, once
 #   sudo scripts/uninstall.sh --check         # the copy is there and valid
 #   sudo scripts/uninstall.sh --restore       # the configuration, keeping the packages
-#   sudo scripts/uninstall.sh                 # also the packages the NAS added, never one that
-#                                             # a package already there now depends on
-# The removal of the launcher and the reset use the other options (--remove-terminal-user,
-# --remove-app-packages, --restore-hostname, --user-existed, --group-existed, --record-packages).
+#   sudo scripts/uninstall.sh                 # also the packages the NAS added, unless a package
+#                                             # that was there before depends on them
+#
+# The other options serve the removal of the launcher and the reset.
 
 set -euo pipefail
 
@@ -130,8 +129,7 @@ restore_files() {
   else
     rm -f -- "$ROOT/etc/hostname"
   fi
-  # avahi-daemon reads the hostname only when it starts, and announces the restored one after this.
-  # try-restart leaves it alone when it is off or already removed with the packages.
+  # avahi-daemon reads the hostname only when it starts. try-restart leaves it alone when it is off.
   systemctl try-restart avahi-daemon.service 2>/dev/null || true
 }
 
@@ -210,8 +208,8 @@ remove_packages() {
   ((${#manual[@]} == 0)) || apt-mark manual "${manual[@]}" >/dev/null
 }
 
-# Unmounts only what the NAS mounted, children first, and closes the encrypted data disks it opened,
-# before cryptsetup may go with the packages. No file on the disks is removed.
+# Unmounts only what the NAS mounted and closes its encrypted disks, before cryptsetup may go with
+# the packages. No file on the disks is removed.
 release_volumes() {
   local current target mapper
   current=$(mounts)

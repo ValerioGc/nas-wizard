@@ -1,5 +1,4 @@
-// Builds the installation manual of the NAS in PDF, one chapter per numbered Markdown file, with
-// the version of the wizard.
+// Builds the installation manual in PDF, one chapter per numbered Markdown file.
 
 const {
   existsSync,

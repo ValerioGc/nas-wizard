@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-#
-# wpa_supplicant only on a machine with a wireless card. Run by nas-os-wifi.service at every boot,
-# before NetworkManager, and by udev when a wireless card appears later (a USB key, a driver slow
-# to load). Without a card the service stays masked until the next boot, in /run only. The package
-# stays installed and nothing is written on the disk. With one it is unmasked and started, and
-# NetworkManager finds it. Installed by scripts/wifi.sh.
+# Unmasks and starts wpa_supplicant only on a machine with a wireless card. Run at every boot by
+# nas-os-wifi.service, and by udev when a card appears later. The mask is in /run only, so nothing
+# is written on the disk.
 
 set -euo pipefail
 

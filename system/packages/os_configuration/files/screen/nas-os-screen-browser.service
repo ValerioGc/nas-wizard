@@ -1,8 +1,6 @@
-# The browser on the monitor connected to the NAS. The nas-os-screen.service starts it while a monitor is
-# connected and touched, and stops it when the monitor goes, into standby or when another console
-# comes in front (Ctrl+Alt+F2 to F6 reach the text login). It runs as nas-screen in a session of its
-# own on tty1, which gives it the screen, the keyboard and the mouse, and keeps its data in its
-# runtime directory Whenever it stops, for whatever reason, the text login comes back on tty1
+# The browser on the monitor connected to the NAS, as nas-screen in a session of its own on tty1.
+# nas-os-screen.service starts and stops it. Whenever it stops the text login comes back on tty1,
+# and Ctrl+Alt+F2 to F6 always reach one.
 
 [Unit]
 Description=nas-os screen browser

@@ -1,8 +1,6 @@
-//! The wizard downloads the gateway and the launcher with it, and itself, when the entry
-//! script asks whether a newer wizard exists.
-//!
-//! The token goes only to the origin of the API (`NAS_GITHUB_API`). The asset endpoints are there,
-//! and a redirect to the download host leaves it behind.
+//! Downloads the releases of the gateway, the launcher and the wizard itself. The token goes only
+//! to the origin of the API (`NAS_GITHUB_API`), and a redirect to the download host leaves it
+//! behind.
 
 use crate::config::Config;
 use serde::Deserialize;
@@ -34,7 +32,6 @@ impl Release {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ForgeFailure {
-    /// 401: the token is wrong or expired
     Refused,
     /// 403: the token has no permission on the repository
     Forbidden,
@@ -89,7 +86,6 @@ pub fn version(tag: &str) -> String {
     tag.trim().trim_start_matches('v').to_owned()
 }
 
-/// Whether `candidate` comes after `installed`, part by part.
 pub fn is_newer(candidate: &str, installed: &str) -> bool {
     let parts = |value: &str| {
         value
@@ -198,7 +194,6 @@ pub async fn download(
     Ok(written)
 }
 
-/// SHA-256 of a file, in hexadecimal.
 pub async fn digest(path: &Path) -> Result<String, String> {
     use sha2::{Digest, Sha256};
     use tokio::io::AsyncReadExt;
@@ -257,8 +252,7 @@ pub struct Wanted<'a> {
     pub asset: fn(&str) -> String,
 }
 
-/// Downloads the latest package of a repository, checks it against the checksum published beside
-/// it and unpacks it into `into`.
+/// Checks the package against the checksum published beside it before unpacking it into `into`.
 pub async fn fetch(
     config: &Config,
     wanted: &Wanted<'_>,

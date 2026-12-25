@@ -1,6 +1,5 @@
-//! The data disks of the first configuration, the empty internal disks read from lsblk. The wizard
-//! only proposes them and never encrypts one. `nas-wizard disks` hands each choice to the root code
-//! of the launcher, which checks the disk again before it erases it.
+//! The empty internal disks the first configuration can initialize. The wizard only proposes them,
+//! and the root code of the launcher checks each one again before it erases it.
 
 use crate::config::Config;
 use serde::{Deserialize, Serialize};
@@ -29,7 +28,6 @@ pub struct Offer {
     pub disks: Vec<Disk>,
 }
 
-/// An empty disk the person chose to initialize.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Choice {
@@ -67,7 +65,7 @@ fn system_mount(path: &str) -> bool {
         .any(|mount| path == *mount || (*mount != "/" && path.starts_with(&format!("{mount}/"))))
 }
 
-/// The block or one below it holds the system: mounted where the system lives, or swap.
+/// Mounted where the system lives, or swap.
 fn holds_system(block: &Block) -> bool {
     block.fstype.as_deref() == Some("swap")
         || block
@@ -123,7 +121,6 @@ pub fn parse(json: &str) -> Result<Vec<Disk>, String> {
         .collect())
 }
 
-/// The disks of the machine, when the step is on.
 pub async fn offer(config: &Config) -> Offer {
     let disks = if config.disks {
         listed().await.unwrap_or_default()
@@ -148,8 +145,7 @@ async fn listed() -> Result<Vec<Disk>, String> {
     parse(&String::from_utf8_lossy(&result.stdout))
 }
 
-/// The choices of the page, against the disks listed now: each an empty disk, once, with the
-/// identity it has.
+/// Accepts only disks still listed and empty, each once and with the same identity.
 pub fn check(choices: &[Choice], offer: &Offer) -> Result<(), String> {
     if choices.is_empty() {
         return Ok(());
@@ -183,7 +179,6 @@ pub fn check(choices: &[Choice], offer: &Offer) -> Result<(), String> {
     Ok(())
 }
 
-/// The name of the volume a disk gets.
 pub fn label(device: &str) -> String {
     format!("Data-{device}").chars().take(16).collect()
 }
@@ -197,7 +192,6 @@ pub fn request(choice: &Choice) -> serde_json::Value {
     })
 }
 
-/// Prepares each disk of the file with the launcher installed at `launcher`, and says which.
 pub async fn prepare(file: &Path, launcher: &Path, work: &Path) -> Result<Vec<String>, String> {
     let text = tokio::fs::read_to_string(file)
         .await

@@ -1,11 +1,6 @@
 import { t } from '@/i18n';
 
-/**
- * Sends a request to the API of the wizard and returns what it answers.
- * @param path - The path, after `/api`.
- * @param options - The fetch options, such as method and body.
- * @returns A promise that resolves to the answer; a failure rejects with the reason the wizard gave.
- */
+/** A failure rejects with the reason the wizard gave. */
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`/api${path}`, {
     ...options,

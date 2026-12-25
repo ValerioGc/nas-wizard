@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
-#
-# Puts the console tools of the NAS (tools/) into ~/nas-tools of a person, and takes them away again.
-# The entry script runs it for the person who ran it with sudo, who is the one who logs in over SSH
-# or at the console. It is a copy of its own, so an update or a broken install of the NAS never
-# touches it. Each folder it fills is written down, so the removal of the NAS takes away only those
-# files and nothing else the person keeps there.
+# Copies the console tools (tools/) into ~/nas-tools of who ran the entry script with sudo, or
+# removes them. The copy is apart from the NAS, so an update never breaks it, and only the files
+# recorded here are removed.
 #
 #   sudo ./tools.sh --install <user>
 #   sudo ./tools.sh --remove
 #
-# Nothing here fails the installation or the removal, what it cannot do it says.
+# Nothing here fails the installation or the removal.
 
 set -euo pipefail
 
