@@ -19,6 +19,7 @@ readonly UNIT_FILE=${NAS_WIZARD_UNIT_FILE:-/etc/systemd/system/$UNIT.service}
 readonly OS_RELEASE=${NAS_OS_RELEASE:-/etc/os-release}
 readonly SECURITY_STATE=${NAS_SECURITY_STATE:-/var/lib/nas-wizard/security}
 readonly OLD_DEVELOPMENT_MARK=${NAS_DEVELOPMENT_MARK:-/var/lib/nas-wizard/security-development}
+readonly ADMIN_DIR=${NAS_CONFIGURATION_STATE:-/var/lib/nas-os-configuration}
 readonly SCREEN_UNIT=nas-os-screen.service
 readonly SCREEN_UNIT_FILE=${NAS_SCREEN_UNIT_FILE:-/etc/systemd/system/$SCREEN_UNIT}
 packages=$here/packages
@@ -152,6 +153,13 @@ fi
 if $update; then
   echo "   the wizard $("$INSTALLED/wizard/bin/nas-wizard" --version) is installed in $INSTALLED"
   exit 0
+fi
+
+# The only user who can sign in over SSH once the NAS is configured.
+if [[ ${SUDO_USER:-root} =~ ^[a-z_][a-z0-9_-]{0,31}$ && ${SUDO_USER:-root} != root ]]; then
+  install -d -m 0755 "$ADMIN_DIR"
+  printf '%s\n' "$SUDO_USER" >"$ADMIN_DIR/admin"
+  chmod 0644 "$ADMIN_DIR/admin"
 fi
 
 # For the person who logs in over SSH or at the console. They never decide the outcome of the

@@ -22,6 +22,7 @@ const scripts = [
   join(ROOT, 'system/packages/post_wizard/tools.sh'),
   join(ROOT, 'system/packages/post_wizard/tools/nas-status.sh'),
   join(ROOT, 'system/packages/post_wizard/tools/nas-restart.sh'),
+  join(ROOT, 'system/packages/post_wizard/tools/nas-ssh.sh'),
   ...[
     'install.sh',
     'scripts/system-packages.sh',
@@ -120,6 +121,26 @@ describe('install.sh', () => {
     expect(source).toContain(
       'cp -a "$packages/os_configuration" "$staging/packages/os_configuration"',
     );
+  });
+
+  it('records who ran it with sudo for SSH, never root and never during an update', () => {
+    const source = readFileSync(join(ROOT, 'install.sh'), 'utf8');
+    const start = source.indexOf('if [[ ${SUDO_USER:-root} =~');
+    const block = source.slice(start, source.indexOf('\nfi\n', start) + 4);
+    const recorded = (user: string) => {
+      const directory = join(temp.path, `state-${user.length}`);
+      execFileSync('bash', ['-euc', block], {
+        env: { PATH: process.env.PATH, ADMIN_DIR: directory, SUDO_USER: user },
+      });
+      const file = join(directory, 'admin');
+      return existsSync(file) ? readFileSync(file, 'utf8') : null;
+    };
+
+    expect(recorded('valerio')).toBe('valerio\n');
+    expect(recorded('root')).toBeNull();
+    expect(recorded('')).toBeNull();
+    expect(recorded('../x')).toBeNull();
+    expect(start).toBeGreaterThan(source.indexOf('if $update; then\n  echo "   the wizard'));
   });
 
   it('updates a configured NAS: the system again and the files, without a search or a start', () => {

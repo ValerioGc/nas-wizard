@@ -81,6 +81,11 @@ onMounted(async () => {
           {{ t('certificate.authority.download') }}
         </button>
       </div>
+
+      <div class="wizard_certificate_part" data-testid="wizard_ssh">
+        <h3>{{ t('certificate.ssh.title') }}</h3>
+        <p class="muted">{{ t('certificate.ssh.note') }}</p>
+      </div>
     </template>
 
     <p v-if="error" role="alert" class="app_error">{{ error }}</p>

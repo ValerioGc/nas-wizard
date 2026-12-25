@@ -16,7 +16,14 @@ here again, the removal of the NAS takes them away.
                              Also restarts the running applications and loads the base firewall
                              again. It refuses while an update runs, unless --force is added.
 
-Neither script touches SSH, the consoles, the network or the services of Debian.
+  sudo ./nas-ssh.sh          Tells whether SSH is open.
+  sudo ./nas-ssh.sh on       Opens SSH to the local network, for the person who installed the NAS and
+                             with the password of Debian. It works from a monitor and a keyboard
+                             also when the interface does not answer.
+  sudo ./nas-ssh.sh off      Closes SSH. The sessions already open stay open.
+
+nas-status.sh and nas-restart.sh never touch SSH. No script touches the consoles, the network or the
+services of Debian.
 
 When an update left a check pending that should not run, it is turned off with
   sudo systemctl disable nas-os-update-verify.service && sudo rm -rf /var/lib/nas-os/update-verify

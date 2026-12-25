@@ -191,7 +191,14 @@ the services, the answers of the launcher and gateway, the network, the base fir
 update check and the errors of the log, with `--logs`, `--full` and `--save` for a report file.
 `sudo nas-restart.sh` restarts only the launcher and the gateway (`--apps` the running applications,
 `--firewall` a reload of the base firewall), waits for them to answer, and refuses while an update
-runs unless `--force` is given. Neither touches SSH, the consoles, the network or a unit of Debian.
+runs unless `--force` is given. `sudo nas-ssh.sh on` and `off` write the SSH setting of the
+launcher and start `nas-os-ssh@apply.service`, which works with the launcher and the gateway
+stopped. `on` always accepts the password, so it is also the way out of a lost key. No tool touches
+the consoles, the network or a unit of Debian.
+
+The entry script also records `SUDO_USER` in `/var/lib/nas-os-configuration/admin`, never root. It
+is the only user the launcher lets in over SSH. SSH stays open to the local network during the
+wizard, and the launcher closes it when it receives `setup/complete`.
 
 `md-to-pdf` generates the installation PDF using Chromium, from `PUPPETEER_EXECUTABLE_PATH` if set,
 otherwise an installed Brave, Chromium, or Chrome, falling back to Puppeteer's downloaded browser.

@@ -186,6 +186,10 @@ export default {
       note: 'Authority that signs the HTTPS certificate of the NAS. Once installed as trusted in the system or in the browser, it avoids the insecure connection warning.',
       download: 'Download the certificate of the authority',
     },
+    ssh: {
+      title: 'SSH access',
+      note: 'SSH access is off at the end of the configuration. It can be turned on in Security Center, SSH access section.',
+    },
     goToLogin: 'Go to sign-in',
   },
 } as const;

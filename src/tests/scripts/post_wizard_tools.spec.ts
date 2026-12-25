@@ -17,6 +17,7 @@ import { fakeCommand, ROOT, run, workspace } from './helpers';
 const TOOLS = join(ROOT, 'system/packages/post_wizard/tools');
 const STATUS = join(TOOLS, 'nas-status.sh');
 const RESTART = join(TOOLS, 'nas-restart.sh');
+const SSH = join(TOOLS, 'nas-ssh.sh');
 
 let temp: ReturnType<typeof workspace>;
 let server: ChildProcess | undefined;
@@ -223,7 +224,12 @@ describe('tools.sh', () => {
 
     expect(code).toBe(0);
     const folder = join(home, 'nas-tools');
-    expect(readdirSync(folder).sort()).toEqual(['README.txt', 'nas-restart.sh', 'nas-status.sh']);
+    expect(readdirSync(folder).sort()).toEqual([
+      'README.txt',
+      'nas-restart.sh',
+      'nas-ssh.sh',
+      'nas-status.sh',
+    ]);
     expect(readFileSync(join(folder, 'nas-status.sh'), 'utf8')).toBe(readFileSync(STATUS, 'utf8'));
     expect(statSync(join(folder, 'nas-restart.sh')).mode & 0o777).toBe(0o755);
     expect(statSync(join(folder, 'README.txt')).mode & 0o777).toBe(0o644);
@@ -358,5 +364,89 @@ describe('tools/nas-restart.sh', () => {
       expect(output).toContain('it has to run as root');
     }
     expect(run(RESTART, { args: ['--other'] }).code).toBe(2);
+  });
+});
+
+describe('tools/nas-ssh.sh', () => {
+  function console(
+    args: string[],
+    options: { table?: 'open' | 'closed'; helper?: boolean; refused?: boolean } = {},
+  ) {
+    const nas = machine();
+    const table = join(temp.path, 'table');
+    const calls = join(temp.path, 'calls');
+    rmSync(table, { force: true });
+    if (options.table) {
+      writeFileSync(table, options.table === 'open' ? 'ip saddr accept\n' : 'tcp dport 22 drop\n');
+    }
+    fakeCommand(
+      temp.path,
+      'nft',
+      `printf 'nft %s\\n' "$*" >> ${JSON.stringify(calls)}
+       [[ $1 == delete ]] && exec rm ${JSON.stringify(table)}
+       cat ${JSON.stringify(table)} 2>/dev/null`,
+    );
+    fakeCommand(temp.path, 'runuser', 'shift 3; exec "$@"');
+    if (options.refused) {
+      fakeCommand(temp.path, 'systemctl', 'exit 1');
+      fakeCommand(temp.path, 'journalctl', "echo 'ssh not applied: no user'");
+    }
+    const helper = join(temp.path, 'apply-ssh.sh');
+    rmSync(helper, { force: true });
+    if (options.helper !== false) {
+      fakeCommand(temp.path, 'apply-ssh.sh', 'exit 0');
+    }
+    const result = run(SSH, {
+      args,
+      env: { ...nas.env(1), NAS_TOOLS_SSH_HELPER: helper, NAS_TOOLS_OWNER: userInfo().username },
+    });
+    const setting = join(nas.state, 'ssh');
+    return {
+      ...result,
+      calls: nas.calls(),
+      setting: existsSync(setting) ? readFileSync(setting, 'utf8') : null,
+    };
+  }
+
+  it('says how SSH stands without changing it', () => {
+    for (const [table, text] of [
+      ['open', 'SSH is open to the local network'],
+      ['closed', 'SSH is closed'],
+      [undefined, 'SSH is not managed by the NAS'],
+    ] as const) {
+      const { code, stdout, setting, calls } = console([], { table });
+      expect(code).toBe(0);
+      expect(stdout).toContain(text);
+      expect(setting).toBeNull();
+      expect(calls).not.toMatch(/systemctl start|nft delete/);
+    }
+  });
+
+  it('saves the setting the security center shows, and applies it without the launcher', () => {
+    const on = console(['on'], { table: 'open' });
+    expect(on.code).toBe(0);
+    expect(on.setting).toBe('on password');
+    expect(on.calls).toContain('systemctl start nas-os-ssh@apply.service');
+    expect(console(['off'], { table: 'closed' }).setting).toBe('off password');
+  });
+
+  it('gives the reason when the change is refused', () => {
+    const { code, output } = console(['on'], { refused: true });
+    expect(code).toBe(1);
+    expect(output).toContain('ssh not applied: no user');
+    expect(output).toContain('SSH was not turned on');
+  });
+
+  it('opens the port also when the files of the launcher are gone', () => {
+    const { code, calls, stdout } = console(['on'], { table: 'closed', helper: false });
+    expect(code).toBe(0);
+    expect(calls).toContain('nft delete table inet nas_ssh');
+    expect(stdout).toContain('follows the base firewall and Debian');
+    expect(console(['off'], { helper: false }).code).toBe(1);
+  });
+
+  it('refuses an option it does not know', () => {
+    expect(console(['--on']).code).toBe(2);
+    expect(console(['on', 'off']).code).toBe(1);
   });
 });

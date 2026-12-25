@@ -186,6 +186,10 @@ export default {
       note: 'Autorità che firma il certificato HTTPS del NAS. Installata come attendibile nel sistema o nel browser, evita l’avviso di connessione non sicura.',
       download: 'Scarica il certificato dell’autorità',
     },
+    ssh: {
+      title: 'Accesso SSH',
+      note: 'Al termine della configurazione l’accesso SSH è disattivato. Si attiva nel Centro sicurezza, sezione Accesso SSH.',
+    },
     goToLogin: 'Vai all’accesso',
   },
 } as const;

@@ -15,7 +15,7 @@ readonly RECORD=${NAS_TOOLS_RECORD:-/var/lib/nas-os-configuration/nas-tools}
 readonly HOME_OVERRIDE=${NAS_TOOLS_HOME:-}
 SOURCE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/tools
 readonly SOURCE
-readonly FILES=(nas-status.sh nas-restart.sh README.txt)
+readonly FILES=(nas-status.sh nas-restart.sh nas-ssh.sh README.txt)
 
 warn() { printf 'warning: %s\n' "$1"; }
 fail() {
