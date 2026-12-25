@@ -715,6 +715,14 @@ describe('uninstall.sh', () => {
     expect(script).toContain('/bin/bash "$self" --yes');
   });
 
+  it('appends to its log, so the lines of a removal that stopped stay for the next attempt', () => {
+    const script = readFileSync(join(OS_CONFIGURATION, '..', 'uninstall.sh'), 'utf8');
+
+    expect(script).not.toContain('install -m 0600 /dev/null "$LOG"');
+    expect(script).not.toMatch(/: *> *"\$LOG"/);
+    expect(script).toContain('tail -n +"$tail_from" -F -- "$LOG"');
+  });
+
   it('alone in the emptied package, takes the configuration of the system from the installed wizard', () => {
     const script = readFileSync(join(OS_CONFIGURATION, '..', 'uninstall.sh'), 'utf8');
 

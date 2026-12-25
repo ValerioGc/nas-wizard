@@ -23,7 +23,7 @@ export default {
   welcome: {
     title: 'Configurazione iniziale',
     intro:
-      'Il NAS non è ancora configurato. Per iniziare a usarlo è necessario completare la configurazione iniziale.',
+      'Configurazione guidata del NAS. In pochi passaggi si impostano l’account amministratore, la rete e i dischi, poi si installano i servizi.',
     configure: 'Configura',
   },
   account: {
@@ -136,8 +136,7 @@ export default {
     noConnection: 'Non connessa',
     passwordSet: 'Impostata',
     complete: 'Completa',
-    installNote:
-      'La procedura prosegue con l’installazione del NAS e al termine apre l’interfaccia.',
+    installNote: 'Al termine della procedura verranno installati i componenti del NAS.',
     failed: 'Configurazione non avviata ({reason}).',
     disks: {
       label: 'Dischi da inizializzare',
@@ -146,7 +145,8 @@ export default {
   },
   install: {
     title: 'Installazione del NAS',
-    intro: 'Installazione in corso, servono alcuni minuti. Al termine si apre l’accesso al NAS.',
+    intro:
+      'Installazione dei componenti del NAS in corso. L’operazione può richiedere alcuni minuti, al termine viene aperta la pagina di accesso.',
     failed: 'Passaggio non riuscito. Il pulsante Riprova riprende l’installazione da questo punto.',
     reason: 'Causa tecnica',
     simulated: 'Configurazione simulata, nessuna installazione eseguita.',

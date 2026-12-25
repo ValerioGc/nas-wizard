@@ -8,6 +8,18 @@ import purgecss from '@fullhuman/postcss-purgecss';
 import cssnano from 'cssnano';
 import defaultPreset from 'cssnano/presets/default';
 
+/**
+ * The classes the components put together at runtime (`common_spinner_${size}`). PurgeCSS only
+ * keeps a class whose whole name it finds in the sources, so without these the variants vanish
+ * from the build. `src/tests/scripts/build.spec.ts` checks every prefix is here.
+ */
+export const RUNTIME_CLASS_PREFIXES = [
+  'alert_banner_',
+  'common_icon_',
+  'common_spinner_',
+  'wizard_disk_',
+];
+
 export const commonConfig: UserConfig = {
   plugins: [vue()],
   css: {
@@ -23,7 +35,11 @@ export const commonConfig: UserConfig = {
         purgecss({
           content: ['./index.html', './src/**/*.vue', './src/**/*.ts', './src/**/*.scss'],
           safelist: {
-            standard: [/^v-/, /^dark/],
+            standard: [
+              /^v-/,
+              /^dark/,
+              ...RUNTIME_CLASS_PREFIXES.map((prefix) => new RegExp(`^${prefix}`)),
+            ],
           },
           defaultExtractor: (content) => content.match(/[\w-/:]+(?<!:)/g) ?? [],
         }),

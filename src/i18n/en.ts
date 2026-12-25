@@ -23,7 +23,7 @@ export default {
   welcome: {
     title: 'First configuration',
     intro:
-      'The NAS is not configured yet. The initial configuration has to be completed before it can be used.',
+      'Guided setup of the NAS. A few steps set up the administrator account, the network and the disks, then install the services.',
     configure: 'Configure',
   },
   account: {
@@ -136,8 +136,7 @@ export default {
     noConnection: 'Not connected',
     passwordSet: 'Set',
     complete: 'Complete',
-    installNote:
-      'The setup continues with the installation of the NAS and opens its interface at the end.',
+    installNote: 'At the end of the setup the components of the NAS will be installed.',
     failed: 'Configuration not started ({reason}).',
     disks: {
       label: 'Disks to initialize',
@@ -146,7 +145,8 @@ export default {
   },
   install: {
     title: 'Installing the NAS',
-    intro: 'Installation in progress, it takes a few minutes. The NAS sign-in opens at the end.',
+    intro:
+      'The components of the NAS are being installed. This can take a few minutes, the sign-in page opens at the end.',
     failed: 'Step failed. Retry resumes the installation from this point.',
     reason: 'Technical cause',
     simulated: 'Simulated configuration, nothing installed.',

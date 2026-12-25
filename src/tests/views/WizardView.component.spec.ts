@@ -81,7 +81,7 @@ describe('setup wizard', () => {
     const wrapper = await opened();
 
     expect(wrapper.get('h1').text()).toBe('Configurazione iniziale');
-    expect(wrapper.text()).toContain('Il NAS non è ancora configurato');
+    expect(wrapper.text()).toContain('Configurazione guidata del NAS');
     expect(wrapper.get('[data-testid="wizard_start"]').text()).toBe('Configura');
     expect(wrapper.find('img').exists()).toBe(true);
     expect(wrapper.find('[data-testid="wizard_progress"]').exists()).toBe(false);
