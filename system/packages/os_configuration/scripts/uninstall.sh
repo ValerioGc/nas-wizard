@@ -230,6 +230,15 @@ release_volumes() {
   done
 }
 
+# Debian keeps this group when Samba is purged. It stays if it was there before or is in use.
+remove_samba_group() {
+  local entry
+  if grep -qxF sambashare "$ORIGINAL/groups"; then return; fi
+  entry=$(getent group sambashare) || return 0
+  if [[ -n ${entry##*:} ]] || packages | grep -xF samba-common >/dev/null; then return; fi
+  groupdel sambashare || printf 'warning: the group sambashare could not be removed\n' >&2
+}
+
 [[ $EUID -eq 0 || -n ${NAS_CONFIGURATION_STATE:-} ]] || fail 'run this script as root'
 case ${1:-} in
   --snapshot) snapshot; exit 0 ;;
@@ -324,6 +333,7 @@ if [[ ${1:-} != --restore ]]; then
       groupdel "$group"
     fi
   done
+  remove_samba_group
   rm -rf -- "$STATE"
 fi
 printf 'original hostname, hosts, network configuration and service state restored\n'

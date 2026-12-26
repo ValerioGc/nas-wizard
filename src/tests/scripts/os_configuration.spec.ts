@@ -77,10 +77,12 @@ esac`,
   );
   fakeCommand(temp.path, 'hostname', 'echo debian');
   fakeCommand(temp.path, 'hostnamectl', `printf 'hostnamectl %s\\n' "$*"`);
+  // The groups of the machine besides root: the file `groups` of a test, none without it.
+  const groups = JSON.stringify(join(temp.path, 'groups'));
   fakeCommand(
     temp.path,
     'getent',
-    'if [[ $1 == passwd ]]; then echo root:x:0:0:root:/root:/bin/bash; elif [[ $1 == group && $# == 1 ]]; then echo root:x:0:; else exit 2; fi',
+    `if [[ $1 == passwd ]]; then echo root:x:0:0:root:/root:/bin/bash; elif [[ $1 == group && $# == 1 ]]; then echo root:x:0:; cat ${groups} 2>/dev/null; exit 0; else grep "^$2:" ${groups} 2>/dev/null || exit 2; fi`,
   );
   fakeCommand(temp.path, 'apt-mark', 'exit 0');
   // What is mounted: the file `mounts` of a test, nothing without it.
@@ -388,6 +390,54 @@ describe('removing what the configuration installed', () => {
     expect(code).toBe(0);
     expect(stdout).toContain(`unmounting ${share}`);
     expect(stdout).toContain(`umount --lazy -- ${share}`);
+  });
+
+  describe('the group Samba leaves behind', () => {
+    const groups = () => join(temp.path, 'groups');
+
+    beforeEach(() => fakeCommand(temp.path, 'groupdel', `printf 'groupdel %s\\n' "$*"`));
+
+    it('is removed once Samba is gone', () => {
+      expect(asRoot('install.sh', ['polkitd']).code).toBe(0);
+      writeFileSync(groups(), 'sambashare:x:981:\n');
+
+      const { code, stdout } = asRoot('scripts/uninstall.sh');
+
+      expect(code).toBe(0);
+      expect(stdout).toContain('groupdel sambashare');
+    });
+
+    it('stays when it was there before the NAS', () => {
+      writeFileSync(groups(), 'sambashare:x:981:\n');
+      expect(asRoot('install.sh', ['polkitd']).code).toBe(0);
+
+      const { code, stdout } = asRoot('scripts/uninstall.sh');
+
+      expect(code).toBe(0);
+      expect(stdout).not.toContain('groupdel');
+    });
+
+    it.each([
+      ['has members', 'nas', ['polkitd']],
+      ['belongs to a Samba that stays', '', ['polkitd', 'samba-common']],
+    ])('stays when it %s', (_, members, installed) => {
+      expect(asRoot('install.sh', installed).code).toBe(0);
+      writeFileSync(groups(), `sambashare:x:981:${members}\n`);
+
+      const { code, stdout } = asRoot('scripts/uninstall.sh');
+
+      expect(code).toBe(0);
+      expect(stdout).not.toContain('groupdel');
+    });
+
+    it('does not stop the removal when it cannot be deleted', () => {
+      expect(asRoot('install.sh', ['polkitd']).code).toBe(0);
+      writeFileSync(groups(), 'sambashare:x:981:\n');
+      fakeCommand(temp.path, 'groupdel', 'exit 8');
+
+      expect(asRoot('scripts/uninstall.sh').code).toBe(0);
+      expect(existsSync(state())).toBe(false);
+    });
   });
 
   it('refuses removal without the original system state', () => {
