@@ -68,13 +68,31 @@ const root = ref<HTMLElement | null>(null);
 const retrying = ref(false);
 const error = ref('');
 
+/** The gateway starts only once the login is asked for, so its step stays out of the list until then. */
 const visibleSteps = computed(() => {
-  const steps = state.value.steps;
+  const steps = state.value.steps.filter(
+    (step) => step.id !== 'handover' || step.state !== 'pending',
+  );
   const current = steps.findIndex((step) => step.state !== 'done');
   return current === -1 ? steps : steps.slice(0, current + 1);
 });
 
 const handingOver = computed(() => state.value.phase === 'done' && !state.value.simulated);
+
+function markGatewayStarted() {
+  const steps = state.value.steps.map((step) =>
+    step.id === 'handover' ? { ...step, state: 'done' as const } : step,
+  );
+  state.value = { ...state.value, steps };
+}
+
+/** The wizard takes the port back when the gateway does not start, and says why. */
+async function showFailure() {
+  const current = await request<WizardState>('/wizard');
+  if (current.phase === 'failed') {
+    state.value = current;
+  }
+}
 
 /**
  * Waits for the gateway, then opens the login on the same origin, which keeps a forwarded port. The
@@ -86,15 +104,19 @@ async function nasReady() {
       cache: 'no-store',
       signal: AbortSignal.timeout(5000),
     });
-    if (response.ok && (await response.text()).trim() === 'ok') {
-      const login = await fetch('/login', {
-        cache: 'reload',
-        redirect: 'error',
-        signal: AbortSignal.timeout(5000),
-      });
-      if (login.ok) {
-        window.location.assign('/login');
-      }
+    if (!response.ok || (await response.text()).trim() !== 'ok') {
+      await showFailure();
+      return;
+    }
+
+    const login = await fetch('/login', {
+      cache: 'reload',
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (login.ok) {
+      markGatewayStarted();
+      window.location.assign('/login');
     }
   } catch {
     console.warn('NAS not ready yet');

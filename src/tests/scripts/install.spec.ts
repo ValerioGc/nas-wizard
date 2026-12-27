@@ -115,11 +115,14 @@ describe('install.sh', () => {
     );
   });
 
-  it('installs the configuration of the system with the wizard, for the uninstall.sh left alone', () => {
+  it('installs the configuration of the system and the removal, for the launcher and for the uninstall.sh left alone', () => {
     const source = readFileSync(join(ROOT, 'install.sh'), 'utf8');
 
     expect(source).toContain(
       'cp -a "$packages/os_configuration" "$staging/packages/os_configuration"',
+    );
+    expect(source).toContain(
+      'install -m 0755 "$packages/uninstall.sh" "$staging/packages/uninstall.sh"',
     );
   });
 

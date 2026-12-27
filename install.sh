@@ -130,6 +130,8 @@ install -d -m 0755 "$staging/packages"
 cp -a "$here/wizard" "$staging/wizard"
 cp -a "$packages/post_wizard" "$staging/packages/post_wizard"
 cp -a "$packages/os_configuration" "$staging/packages/os_configuration"
+# Also run by the launcher, when the removal is asked from its settings.
+install -m 0755 "$packages/uninstall.sh" "$staging/packages/uninstall.sh"
 for manual in "$here"/nas_os_installation_manual_*.pdf; do
   [[ -f $manual ]] && install -m 0644 "$manual" "$staging/"
 done

@@ -23,6 +23,8 @@ export default defineConfig({
           name: 'scripts',
           environment: 'node',
           include: ['src/tests/scripts/**/*.spec.ts'],
+          // Every test starts real shells, slow on a busy machine.
+          testTimeout: 20_000,
         },
       },
     ],

@@ -180,7 +180,8 @@ simulation, and cannot fail the installation. The remaining `uninstall.sh` uses 
 wizard's `os_configuration` scripts and removes the wizard last. It runs the removal scripts of the
 launcher and the gateway with `--purge --yes`, and the answer `delete` on their input for an
 installed version older than `--yes`. The base firewall goes only after the launcher, the gateway
-and the screen, so no port of the NAS is ever open without it.
+and the screen, so no port of the NAS is ever open without it. The entry script installs a copy of it
+in `/usr/local/lib/nas-wizard/packages/`, which the launcher runs through its `nas-os-removal.service`.
 
 The entry script, never with `--update`, runs `post_wizard/tools.sh --install` for the person who ran
 it with sudo (`SUDO_USER`, otherwise root). It copies the console tools of `post_wizard/tools/` into

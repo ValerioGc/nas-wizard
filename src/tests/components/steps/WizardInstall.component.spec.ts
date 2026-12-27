@@ -165,12 +165,18 @@ describe('installation', () => {
     vi.stubGlobal('fetch', fetch);
     vi.stubGlobal('location', { assign, origin: 'http://localhost:8080' });
     const handover: InstallStep = { id: 'handover', state: 'running', detail: '' };
+    vi.mocked(request).mockResolvedValue(state('done', [gateway, handover]));
     const wrapper = mount(WizardInstall, {
       props: { initial: state('done', [gateway, handover]) },
     });
 
+    const step = wrapper.get('[data-testid="wizard_install_handover"]');
     expect(wrapper.find('[data-testid="wizard_handover"]').exists()).toBe(true);
-    await vi.advanceTimersByTimeAsync(6000);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(step.attributes('data-state')).toBe('running');
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(step.attributes('data-state')).toBe('done');
+    expect(wrapper.find('.common_spinner').exists()).toBe(false);
 
     expect(fetch).toHaveBeenCalledWith('/health', expect.objectContaining({ cache: 'no-store' }));
     expect(fetch).toHaveBeenCalledWith(
@@ -183,7 +189,39 @@ describe('installation', () => {
     expect(new URL(assign.mock.calls[0]?.[0], window.location.origin).href).toBe(
       'http://localhost:8080/login',
     );
+    // Asked only while the wizard still answers, never to the gateway.
+    expect(request).toHaveBeenCalledExactlyOnceWith('/wizard');
+    wrapper.unmount();
+  });
+
+  it('shows why the gateway did not start and offers to try again', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockRejectedValueOnce(new Error('the port is changing hands'))
+        .mockImplementation(() => Promise.resolve(new Response('<!doctype html>'))),
+    );
+    vi.stubGlobal('location', { assign, origin: 'http://localhost:8080' });
+    const handover: InstallStep = { id: 'handover', state: 'running', detail: '' };
+    const failed = { ...handover, state: 'failed' as const, detail: 'exit 1' };
+    vi.mocked(request).mockResolvedValue(state('failed', [gateway, failed]));
+    const wrapper = mount(WizardInstall, {
+      props: { initial: state('done', [gateway, handover]) },
+    });
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(wrapper.find('[data-testid="wizard_handover"]').exists()).toBe(true);
     expect(request).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2000);
+
+    const step = wrapper.get('[data-testid="wizard_install_handover"]');
+    expect(step.attributes('data-state')).toBe('failed');
+    expect(step.text()).toContain('exit 1');
+    expect(wrapper.find('[data-testid="wizard_handover"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="wizard_retry"]').exists()).toBe(true);
+    expect(assign).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 
@@ -224,6 +262,9 @@ describe('installation', () => {
     await flushPromises();
 
     expect(wrapper.find('[data-testid="wizard_certificate"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-state]').map((row) => row.attributes('data-state'))).toEqual([
+      'done',
+    ]);
     await wrapper.get('[data-testid="wizard_go_to_login"]').trigger('click');
     await flushPromises();
     expect(wrapper.find('[data-testid="wizard_certificate"]').exists()).toBe(false);
